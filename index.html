@@ -1,0 +1,4400 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MekongFlow – Quản lý dòng tiền hộ kinh doanh ĐBSCL</title>
+  <meta property="og:title" content="MekongFlow – Sổ thu chi cho hộ kinh doanh" />
+  <meta property="og:description" content="Ghi thu chi, xem dự báo số dư, xuất báo cáo ngay trên điện thoại." />
+  <meta name="theme-color" content="#1e45d6" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="description" content="Trợ lý tài chính số cho hộ bán lẻ, quán ăn và dịch vụ tại Đồng bằng sông Cửu Long. Ghi chép thu chi gọn nhẹ, cảnh báo thiếu hụt trước 30 ngày và theo dõi mốc doanh thu 1 tỷ đồng/năm." />
+
+  <!-- Font chữ hỗ trợ đầy đủ tiếng Việt & thư viện Chart.js -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Quicksand:wght@500;600;700&family=Fredoka:wght@600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600;1,9..144,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+:root {
+  --bg: #f5f5f2;
+  --surface: #ffffff;
+  --ink: #111827;
+  --muted: #525866;
+  --border: #e5e7eb;
+  --cobalt: #1e45d6;
+  --cobalt-dark: #1532a3;
+  --cobalt-soft: #eef2ff;
+  --rose: #be123c;
+  --base-font: 15.5px;
+}
+
+body.simple-mode { --base-font: 18px; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: var(--base-font); scroll-behavior: smooth; }
+
+body {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+.hidden { display: none !important; }
+.container { max-width: 1160px; margin: 0 auto; padding: 0 1.25rem; }
+.muted { color: var(--muted); font-size: 0.92rem; }
+
+/* Typography chuẩn tiếng Việt (Fraunces tròn trịa, nét dày mềm mại) */
+.serif-title {
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-size: clamp(2.55rem, 5.3vw, 4.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.serif-title em {
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--cobalt);
+}
+.serif-white { color: #fff; text-align: center; }
+.serif-white em { color: #dbeafe; }
+.serif-md { font-size: clamp(2rem, 3.8vw, 3rem); }
+.serif-sm { font-size: 1.9rem; }
+.eyebrow {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em;
+  font-weight: 700; color: var(--muted); margin-bottom: 0.6rem;
+}
+
+/* Navbar */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(245, 245, 242, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
+}
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.85rem 1.25rem; gap: 0.75rem; flex-wrap: wrap;
+}
+.logo { display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.logo-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--cobalt); display: inline-flex; align-items: center; justify-content: center;
+}
+.logo-mark svg { width: 24px; height: 24px; }
+.logo-mark-sm { width: 28px; height: 28px; }
+.logo-text { font-family: "Quicksand", sans-serif; font-weight: 700; font-size: 1.35rem; color: var(--ink); letter-spacing: -0.02em; }
+.logo-text span { color: var(--cobalt); }
+
+.nav-pill-group {
+  display: flex; gap: 0.2rem; padding: 0.25rem;
+  background: #ffffff; border: 1px solid var(--border); border-radius: 999px; flex-wrap: wrap;
+}
+.nav-tab {
+  border: none; background: transparent; color: var(--muted);
+  font-size: 0.84rem; font-weight: 600; padding: 0.42rem 0.85rem;
+  border-radius: 999px; cursor: pointer; transition: all 0.2s;
+}
+.nav-tab:hover { color: var(--ink); }
+.nav-tab.active { background: var(--ink); color: #fff; }
+.tag-pro {
+  font-size: 0.62rem; background: var(--cobalt); color: #fff;
+  padding: 0.1rem 0.4rem; border-radius: 999px; margin-left: 0.2rem; vertical-align: middle;
+}
+.nav-right { display: flex; gap: 0.5rem; align-items: center; }
+
+/* Buttons */
+.btn-cobalt {
+  background: var(--cobalt); color: #fff; border: none;
+  padding: 0.58rem 1.15rem; border-radius: 999px; font-weight: 600; font-size: 0.88rem;
+  cursor: pointer; transition: background 0.2s, transform 0.15s;
+}
+.btn-cobalt:hover { background: var(--cobalt-dark); transform: translateY(-1px); }
+.btn-white {
+  background: #fff; color: var(--cobalt); border: none;
+  padding: 0.65rem 1.2rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+}
+.btn-outline, .btn-outline-sm {
+  background: #fff; color: var(--ink); border: 1px solid var(--border);
+  padding: 0.55rem 1.05rem; border-radius: 999px; font-weight: 600; font-size: 0.86rem; cursor: pointer;
+}
+.btn-outline-sm { padding: 0.45rem 0.85rem; font-size: 0.8rem; }
+.btn-outline:hover { border-color: var(--ink); }
+.btn-lg { padding: 0.78rem 1.45rem; font-size: 0.94rem; }
+.full-btn { width: 100%; }
+.text-btn { background: none; border: none; color: var(--cobalt); font-weight: 600; font-size: 0.85rem; cursor: pointer; }
+.btn-danger { background: var(--rose); color: #fff; border: none; padding: 0.55rem 1.15rem; border-radius: 999px; font-weight: 600; cursor: pointer; }
+
+/* Page switching */
+.page-view { display: none; animation: fadeUp 0.28s ease; }
+.page-view.active { display: block; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.page-pad { padding: 2.5rem 1.25rem 4rem; }
+.page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+.status-pill { background: #fff; border: 1px solid var(--border); padding: 0.35rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+
+/* Hero Editorial & Vật thể 3D nổi */
+.hero-editorial {
+  position: relative;
+  padding: 4.5rem 0 2.5rem;
+  text-align: center;
+  overflow: hidden;
+  perspective: 1200px;
+}
+.hero-z { position: relative; z-index: 2; }
+.hero-sub { max-width: 600px; margin: 1.25rem auto 1.75rem; color: var(--muted); font-size: 1rem; }
+.hero-cta { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.5rem; }
+
+.float-badge {
+  position: absolute; z-index: 3;
+  display: flex; align-items: center; gap: 0.7rem;
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+  border: 1px solid rgba(17, 24, 39, 0.08); border-radius: 16px;
+  padding: 0.75rem 1rem; box-shadow: 0 20px 45px rgba(17, 24, 39, 0.12);
+  text-align: left; animation: float3D 6s ease-in-out infinite;
+}
+.float-badge small { display: block; font-size: 0.7rem; color: #525866; font-weight: 600; }
+.float-badge strong { font-size: 0.95rem; color: #111827; }
+.badge-left { top: 20%; left: 4%; transform: rotate(-6deg); }
+.badge-right { top: 28%; right: 4%; animation-delay: -3s; transform: rotate(6deg); }
+.fb-dot { width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.18); }
+.fb-icon { font-size: 1.15rem; }
+@keyframes float3D { 0%, 100% { translate: 0 0px; } 50% { translate: 0 -14px; } }
+
+/* Dải thẻ 3D trượt vô tận (Marquee) */
+.marquee-wrap {
+  width: 100%; overflow: hidden; padding: 1.25rem 0 2rem;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+.marquee-track {
+  display: flex; gap: 1.15rem; width: max-content;
+  animation: scrollCards 28s linear infinite;
+}
+.marquee-wrap:hover .marquee-track { animation-play-state: paused; }
+@keyframes scrollCards { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 0.575rem)); } }
+
+.strip-card {
+  width: 245px; flex-shrink: 0; border-radius: 18px; padding: 1.35rem; text-align: left;
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.strip-card:hover {
+  transform: translateY(-10px) rotateX(6deg) rotateY(-5deg) scale(1.03);
+  box-shadow: 0 24px 48px rgba(17, 24, 39, 0.18);
+}
+.strip-num { display: block; font-size: 0.75rem; font-weight: 700; opacity: 0.65; margin-bottom: 1.2rem; }
+.strip-card h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+.strip-card p { font-size: 0.84rem; opacity: 0.85; }
+.card-dark { background: #111827; color: #fff; }
+.card-cobalt { background: var(--cobalt); color: #fff; }
+.card-light { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+.card-amber { background: #fef3c7; color: #78350f; }
+.card-slate { background: #e2e8f0; color: #0f172a; }
+
+/* Cobalt Band + Phone Mockup lơ lửng 3D */
+.cobalt-band { background: linear-gradient(160deg, #1e45d6, #132c96); padding: 4.5rem 0; color: #fff; }
+.cobalt-showcase { position: relative; max-width: 960px; margin: 2.5rem auto 0; display: grid; place-items: center; perspective: 1200px; }
+.bg-grid-tiles { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; opacity: 0.92; }
+.tile {
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px; padding: 1.4rem; backdrop-filter: blur(8px);
+  transition: transform 0.3s ease, background 0.3s ease;
+}
+.tile:hover { transform: translateY(-4px) scale(1.02); background: rgba(255, 255, 255, 0.2); }
+.tile span { display: block; font-size: 0.8rem; color: #dbeafe; }
+.tile strong { font-size: 1.35rem; }
+
+.phone-frame {
+  position: absolute; width: 290px; background: #0f172a;
+  border-radius: 34px; padding: 12px; box-shadow: 0 30px 65px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  animation: phoneFloat 5.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+@keyframes phoneFloat {
+  0%, 100% { transform: translateY(0) rotateY(-4deg) rotateX(2deg); }
+  50% { transform: translateY(-12px) rotateY(4deg) rotateX(-1deg); }
+}
+.phone-notch { width: 88px; height: 14px; background: #020617; border-radius: 999px; margin: 0 auto 10px; }
+.phone-body { background: #fff; color: var(--ink); border-radius: 24px; padding: 1.25rem; text-align: left; }
+.phone-eyebrow { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.phone-balance { font-size: 1.7rem; font-weight: 700; color: var(--cobalt); margin: 0.25rem 0 1rem; }
+.phone-bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 0.35rem; }
+.progress-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 1rem; }
+.light-track { background: #e5e7eb; }
+.progress-fill { height: 100%; background: var(--cobalt); border-radius: 999px; }
+
+/* Editorial Split */
+.editorial-split { padding: 4.5rem 1.25rem; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 2.5rem; align-items: center; }
+.split-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+
+/* Clean Cards */
+.clean-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; padding: 1.5rem;
+  box-shadow: 0 4px 18px rgba(17, 24, 39, 0.04);
+}
+.clean-card-cobalt { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+.clean-card-cobalt p { color: #dbeafe; }
+.clickable { cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+.clickable:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(17, 24, 39, 0.08); }
+.mini-label { display: inline-block; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.5rem; }
+.label-white { color: #dbeafe; }
+.card-link { display: inline-block; margin-top: 1rem; font-size: 0.86rem; font-weight: 700; color: var(--cobalt); }
+.link-white { color: #fff; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem; gap: 0.5rem; }
+
+/* Grids & KPI */
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+.kpi-num { font-size: 1.9rem; font-weight: 700; margin: 0.2rem 0 0.3rem; }
+.text-cobalt { color: var(--cobalt) !important; }
+.text-rose { color: var(--rose) !important; }
+.mini-list { list-style: none; }
+.mini-list li { display: flex; justify-content: space-between; padding: 0.65rem 0; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+.mini-list li:last-child { border-bottom: none; }
+.tax-block { margin: 1.1rem 0; }
+
+/* Form & Table */
+.tx-form { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 135px; }
+.field-grow { flex: 1; min-width: 210px; }
+.field label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+.field input, .field select, .filter-bar input, .filter-bar select {
+  border: 1px solid var(--border); background: #f9fafb; color: var(--ink);
+  padding: 0.58rem 0.85rem; border-radius: 12px; font-size: 0.9rem; outline: none;
+}
+.field input:focus, .filter-bar input:focus { border-color: var(--cobalt); background: #fff; }
+.form-btns { display: flex; gap: 0.5rem; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 1rem; }
+.filter-bar input[type="text"] { flex: 1; min-width: 200px; }
+
+.table-wrap { overflow-x: auto; }
+.tx-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tx-table th, .tx-table td { padding: 0.78rem 0.6rem; border-bottom: 1px solid var(--border); text-align: left; }
+.tx-table th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.text-right { text-align: right !important; }
+.text-center { text-align: center !important; }
+.cat-tag { background: #f3f4f6; color: var(--ink); font-size: 0.75rem; padding: 0.2rem 0.55rem; border-radius: 999px; font-weight: 600; }
+.type-badge { font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; }
+.type-thu { background: #eef2ff; color: var(--cobalt); }
+.type-chi { background: #ffe4e6; color: var(--rose); }
+.act-btn { background: #f3f4f6; border: 1px solid var(--border); padding: 0.28rem 0.6rem; border-radius: 8px; cursor: pointer; font-size: 0.78rem; margin: 0 2px; }
+.act-del:hover { background: #ffe4e6; color: var(--rose); border-color: #fecdd3; }
+.empty-state { text-align: center; color: var(--muted); padding: 1.5rem 0; }
+
+/* Charts & Categories */
+.chart-box { position: relative; height: 260px; width: 100%; margin-top: 0.75rem; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin-top: 0.9rem; }
+.cat-item { background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem; }
+.cat-item span { display: block; font-size: 0.8rem; color: var(--muted); }
+.cat-item strong { font-size: 1.15rem; }
+
+/* Pro Lock */
+.pro-lock-wrap { position: relative; border-radius: 22px; overflow: hidden; }
+.pro-overlay {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(245, 245, 242, 0.78); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 1.5rem;
+}
+.pro-lock-wrap.unlocked .pro-overlay { display: none; }
+.lock-box { max-width: 480px; background: #fff; padding: 2rem; border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(17,24,39,0.1); }
+.alert-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 0.85rem; border-radius: 12px; font-size: 0.88rem; margin: 0.75rem 0; }
+.info-box { background: var(--cobalt-soft); border: 1px solid #c7d2fe; color: #1e3a8a; padding: 0.85rem; border-radius: 12px; font-size: 0.88rem; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.1rem 0; }
+
+/* Pricing */
+.price-big { font-size: 2rem; font-weight: 700; margin: 0.35rem 0 1rem; }
+.price-big span { font-size: 0.9rem; font-weight: 500; opacity: 0.75; }
+.price-card ul { list-style: none; margin-bottom: 1.25rem; }
+.price-card li { padding: 0.38rem 0; font-size: 0.9rem; }
+.price-card li::before { content: "✓ "; color: var(--cobalt); font-weight: 800; }
+.clean-card-cobalt li::before { color: #dbeafe; }
+.li-lock { opacity: 0.55; }
+.li-lock::before { content: "🔒 " !important; }
+
+/* Footer */
+.footer { border-top: 1px solid var(--border); background: #fff; padding: 2.8rem 0; font-size: 0.9rem; }
+.footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+.footer h4 { margin-bottom: 0.5rem; }
+.footer p { color: var(--muted); margin-bottom: 0.25rem; }
+
+/* Modals & Toast */
+.modal { position: fixed; inset: 0; z-index: 200; background: rgba(17,24,39,0.55); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.modal-box { max-width: 400px; width: 100%; }
+.close-x { background: none; border: none; font-size: 1.15rem; cursor: pointer; }
+.qr-fake { text-align: center; margin: 1rem 0; }
+.qr-grid {
+  width: 150px; height: 150px; margin: 0 auto 0.45rem; border-radius: 14px; border: 1px solid var(--border);
+  background-image: linear-gradient(45deg, #111827 25%, transparent 25%), linear-gradient(-45deg, #111827 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #111827 75%), linear-gradient(-45deg, transparent 75%, #111827 75%);
+  background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 300;
+  background: var(--ink); color: #fff; padding: 0.75rem 1.2rem;
+  border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 1080px) {
+  .float-badge { display: none; }
+}
+@media (max-width: 820px) {
+  .editorial-split { grid-template-columns: 1fr; }
+  .phone-frame { position: relative; margin-top: 1.25rem; }
+  .bg-grid-tiles { grid-template-columns: 1fr; }
+}
+  .tools{display:flex;flex-wrap:wrap;gap:.6rem;margin:0 0 1rem}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+
+/* =========================================================
+   MEKONGFLOW 3D VISUAL ENGINE & INTERACTIVE DEPTH EFFECTS
+   ========================================================= */
+
+/* Nền trang chính & các trang tác vụ phụ */
+#page-home .hero-editorial {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(30, 69, 214, 0.11) 0%, rgba(30, 69, 214, 0) 52%),
+    radial-gradient(circle at 18% 22%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 82% 28%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+    linear-gradient(to right, rgba(17, 24, 39, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.032) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+}
+
+#page-overview {
+  background:
+    radial-gradient(circle at 90% 8%, rgba(16, 185, 129, 0.09) 0%, transparent 38%),
+    radial-gradient(circle at 8% 30%, rgba(30, 69, 214, 0.08) 0%, transparent 42%),
+    var(--bg);
+}
+
+#page-ledger {
+  background:
+    radial-gradient(circle at 88% 10%, rgba(30, 69, 214, 0.08) 0%, transparent 36%),
+    linear-gradient(to right, rgba(17, 24, 39, 0.024) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.024) 1px, transparent 1px),
+    var(--bg);
+  background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+}
+
+#page-stats {
+  background:
+    radial-gradient(circle at 85% 12%, rgba(239, 68, 68, 0.06) 0%, transparent 34%),
+    radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 38%),
+    var(--bg);
+}
+
+#page-forecast {
+  background:
+    radial-gradient(circle at 82% 10%, rgba(16, 185, 129, 0.11) 0%, transparent 40%),
+    radial-gradient(circle at 14% 75%, rgba(30, 69, 214, 0.10) 0%, transparent 45%),
+    var(--bg);
+}
+
+#page-pricing {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(30, 69, 214, 0.12) 0%, transparent 48%),
+    radial-gradient(circle at 88% 60%, rgba(59, 130, 246, 0.08) 0%, transparent 42%),
+    var(--bg);
+}
+
+/* Sân khấu Bàn tay 3D trung tâm ở Trang chủ */
+.hero-3d-stage {
+  position: relative;
+  max-width: 780px;
+  height: 360px;
+  margin: 0.25rem auto 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  z-index: 3;
+}
+
+.hero-3d-ring {
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(30, 69, 214, 0.28),
+    rgba(245, 158, 11, 0.32),
+    rgba(16, 185, 129, 0.26),
+    rgba(99, 102, 241, 0.28),
+    rgba(30, 69, 214, 0.28)
+  );
+  filter: blur(34px);
+  opacity: 0.72;
+  animation: spinHalo 14s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spinHalo {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(1.08); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.hero-3d-orbit {
+  position: absolute;
+  width: 390px;
+  height: 390px;
+  border-radius: 50%;
+  border: 1px dashed rgba(30, 69, 214, 0.22);
+  transform: rotateX(72deg);
+  pointer-events: none;
+  animation: orbitPulse 6s ease-in-out infinite;
+}
+
+@keyframes orbitPulse {
+  0%, 100% { transform: rotateX(72deg) scale(1); opacity: 0.55; }
+  50% { transform: rotateX(72deg) scale(1.06); opacity: 0.9; }
+}
+
+.hand-3d-rig {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: grab;
+}
+
+.hand-3d-rig:active { cursor: grabbing; }
+
+.hand-3d-float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  animation: handFloat3D 5.2s ease-in-out infinite;
+}
+
+@keyframes handFloat3D {
+  0%, 100% { transform: translateY(0px) rotateZ(-1.5deg); }
+  50% { transform: translateY(-16px) rotateZ(1.5deg); }
+}
+
+.hand-3d-img {
+  width: 275px;
+  max-width: 72vw;
+  height: auto;
+  display: block;
+  transform: translateZ(55px);
+  filter: drop-shadow(0 28px 34px rgba(15, 23, 42, 0.22)) drop-shadow(0 6px 14px rgba(30, 69, 214, 0.16));
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.3s ease;
+}
+
+.hand-3d-rig:hover .hand-3d-img {
+  filter: drop-shadow(0 36px 46px rgba(15, 23, 42, 0.28)) drop-shadow(0 10px 24px rgba(245, 158, 11, 0.24));
+}
+
+.hand-3d-shadow {
+  position: absolute;
+  bottom: 12px;
+  width: 170px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0) 72%);
+  filter: blur(6px);
+  animation: shadowBreath 5.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shadowBreath {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(0.82); opacity: 0.38; }
+}
+
+/* 2 Vệ tinh 3D bay xung quanh bàn tay */
+.hero-sat {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+.hero-sat img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 18px 24px rgba(15, 23, 42, 0.16));
+  user-select: none;
+}
+.hero-sat-left {
+  left: 6%;
+  top: 16%;
+  animation: satFloatA 6.4s ease-in-out infinite;
+}
+.hero-sat-right {
+  right: 6%;
+  bottom: 14%;
+  width: 124px;
+  height: 124px;
+  animation: satFloatB 7s ease-in-out infinite;
+}
+
+@keyframes satFloatA {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-14px) rotate(4deg); }
+}
+@keyframes satFloatB {
+  0%, 100% { transform: translateY(0) rotate(6deg); }
+  50% { transform: translateY(-18px) rotate(-4deg); }
+}
+
+/* Thẻ Marquee có icon 3D nổi */
+.strip-card {
+  position: relative;
+  overflow: visible !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.strip-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 24px 44px rgba(15, 23, 42, 0.18);
+}
+.strip-3d-ico {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.22));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.strip-card:hover .strip-3d-ico {
+  transform: translateY(-6px) rotate(-8deg) scale(1.14);
+}
+
+/* Vật thể 3D trong mảng xanh Cobalt */
+.cobalt-3d-deco {
+  position: absolute;
+  width: 132px;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.35));
+}
+.cobalt-3d-left {
+  left: -34px;
+  top: -28px;
+  animation: satFloatA 6.8s ease-in-out infinite;
+}
+.cobalt-3d-right {
+  right: -34px;
+  bottom: -24px;
+  animation: satFloatB 7.2s ease-in-out infinite;
+}
+
+/* Icon 3D trên các thẻ Editorial & trang phụ */
+.card-3d-badge {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: 0.75rem;
+  filter: drop-shadow(0 14px 20px rgba(15, 23, 42, 0.18));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+}
+.clean-card:hover .card-3d-badge {
+  transform: translateY(-6px) scale(1.09) rotate(-4deg);
+}
+
+/* Header 3D Showcase cho các trang tác vụ phụ */
+.page-header-3d {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+}
+.page-3d-orb {
+  width: 78px;
+  height: 78px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 14px 30px rgba(30, 69, 214, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 600px;
+}
+.page-3d-orb img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  animation: orbFloat 4.8s ease-in-out infinite;
+  filter: drop-shadow(0 10px 14px rgba(15, 23, 42, 0.16));
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0) rotateY(-8deg); }
+  50% { transform: translateY(-6px) rotateY(8deg); }
+}
+
+/* Hộp khóa Pro có Khiên 3D lơ lửng */
+.lock-3d-shield {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  margin: 0 auto 0.75rem;
+  display: block;
+  animation: handFloat3D 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 16px 24px rgba(30, 69, 214, 0.28));
+}
+
+/* Hiệu ứng 3D Tilt & Spotlight Shine cho các thẻ tương tác */
+.tilt-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out, box-shadow 0.28s ease;
+  will-change: transform;
+}
+.tilt-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.28),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.tilt-3d:hover::after {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .hero-3d-stage { height: 290px; }
+  .hand-3d-rig { width: 225px; height: 225px; }
+  .hand-3d-img { width: 220px; }
+  .hero-sat { width: 78px; height: 78px; }
+  .hero-sat-right { width: 84px; height: 84px; }
+  .cobalt-3d-deco { width: 86px; }
+  .cobalt-3d-left { left: -8px; top: -18px; }
+  .cobalt-3d-right { right: -8px; bottom: -14px; }
+}
+@media (max-width: 600px) {
+  .hero-sat { display: none; }
+  .page-3d-orb { width: 62px; height: 62px; border-radius: 16px; }
+  .page-3d-orb img { width: 50px; height: 50px; }
+}
+
+  
+/* =========================================================
+   V2 UPGRADE: SOFT ROUNDED NAV FONT, CLOUD FREE TRIAL,
+   INTERACTIVE HAND TOUCHING 3D ORBS
+   ========================================================= */
+
+/* 1. Thanh menu bo tròn mềm mại, thân thiện (kiểu chữ hình 7) */
+.navbar {
+  background: rgba(248, 250, 255, 0.86);
+  border-bottom: 1px solid rgba(30, 69, 214, 0.08);
+}
+.nav-inner {
+  flex-wrap: nowrap;
+  padding: 0.78rem 1.25rem;
+}
+.nav-pill-group {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(30, 69, 214, 0.11);
+  border-radius: 999px;
+  padding: 0.3rem 0.38rem;
+  gap: 0.25rem;
+  box-shadow: 0 8px 26px rgba(30, 69, 214, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  flex-wrap: nowrap;
+}
+.nav-tab {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.012em;
+  color: #4b5563;
+  padding: 0.48rem 1.05rem;
+  border-radius: 999px;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+.nav-tab:hover {
+  color: var(--cobalt);
+  background: rgba(30, 69, 214, 0.07);
+}
+.nav-tab.active {
+  background: linear-gradient(135deg, #2550e6 0%, #4b74ff 100%);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(37, 80, 230, 0.28);
+}
+.tag-pro {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6, #1e45d6);
+  box-shadow: 0 2px 8px rgba(30, 69, 214, 0.25);
+}
+.nav-tab.active .tag-pro {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* 2. Nút FREE TRIAL bao phủ bởi 1 lớp mây nổi bật */
+.cloud-trial-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 10px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cloud-trial-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+.cloud-trial-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Vầng sáng mây nổi bật phía sau */
+.cloud-aura {
+  position: absolute;
+  inset: -4px -8px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.48) 0%, rgba(59, 130, 246, 0.28) 45%, rgba(255, 255, 255, 0) 75%);
+  filter: blur(11px);
+  z-index: -2;
+  animation: cloudAuraPulse 3.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes cloudAuraPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* Lớp mây trắng bồng bềnh bao quanh nút */
+.cloud-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(30, 69, 214, 0.20)) drop-shadow(0 2px 6px rgba(14, 165, 233, 0.16));
+  animation: cloudFloatGentle 4.2s ease-in-out infinite;
+}
+@keyframes cloudFloatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2.5px); }
+}
+.cloud-layer .cp {
+  position: absolute;
+  background: linear-gradient(180deg, #ffffff 0%, #eaf3ff 100%);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+}
+.cloud-layer .puff-1 { width: 100%; height: 74%; left: 0; bottom: 2px; }
+.cloud-layer .puff-2 { width: 42px; height: 42px; left: 8px; top: -6px; }
+.cloud-layer .puff-3 { width: 52px; height: 52px; left: 36%; top: -11px; }
+.cloud-layer .puff-4 { width: 40px; height: 40px; right: 12px; top: -5px; }
+.cloud-layer .puff-5 { width: 28px; height: 28px; left: -5px; bottom: 5px; }
+
+/* Viên nút FREE TRIAL ở giữa lớp mây */
+.cloud-btn-core {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 55%, #0ea5e9 100%);
+  padding: 0.48rem 1.15rem;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.cloud-btn-core::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  animation: trialShimmer 3.2s ease-in-out infinite;
+}
+@keyframes trialShimmer {
+  0%, 55% { left: -120%; }
+  100% { left: 160%; }
+}
+.cloud-spark {
+  font-size: 0.82rem;
+  color: #fef08a;
+  animation: sparkSpin 4s linear infinite;
+}
+@keyframes sparkSpin {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.22) rotate(18deg); }
+}
+
+/* 3. Sân khấu Bàn tay 3D chạm các cục 3D xung quanh */
+.hero-editorial {
+  padding-top: 3.5rem;
+}
+.hero-3d-stage {
+  position: relative;
+  max-width: 860px;
+  height: 440px;
+  margin: 0.8rem auto 2rem;
+  padding: 1.5rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+  overflow: visible;
+}
+.hero-3d-ring {
+  width: 340px;
+  height: 340px;
+}
+.hero-3d-orbit {
+  width: 440px;
+  height: 440px;
+}
+
+/* Đường mạch kết nối từ bàn tay đến 4 cục */
+.touch-circuits {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.circuit-path {
+  stroke: rgba(30, 69, 214, 0.14);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+  transition: stroke 0.35s ease, stroke-width 0.35s ease, filter 0.35s ease;
+}
+.circuit-path.active {
+  stroke: url(#beamGrad);
+  stroke-width: 3.4;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.55));
+}
+
+/* Bàn tay 3D ở giữa */
+.hand-3d-rig {
+  position: relative;
+  z-index: 4;
+  width: 270px;
+  height: 270px;
+  transition: transform 0.22s ease-out;
+}
+.hand-3d-img {
+  width: 262px;
+  max-width: 64vw;
+  transform: translateZ(65px);
+}
+.hand-touch-wave {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 2px solid rgba(59, 130, 246, 0.38);
+  opacity: 0;
+  pointer-events: none;
+}
+.hand-3d-rig.is-touching .hand-touch-wave {
+  animation: handWave 1.2s ease-out infinite;
+}
+@keyframes handWave {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* 4 Cục 3D tương tác xung quanh */
+.touch-orb {
+  position: absolute;
+  z-index: 5;
+  border: none;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 26px;
+  padding: 0.7rem 0.85rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.38s ease, border-color 0.35s ease, background 0.35s ease;
+}
+.touch-orb img {
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(15, 23, 42, 0.18));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.orb-pill {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e293b;
+  background: rgba(238, 242, 255, 0.92);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+.touch-ripple {
+  position: absolute;
+  inset: -6px;
+  border-radius: 30px;
+  border: 2px solid rgba(37, 99, 235, 0.45);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Vị trí 4 cục bao quanh gần bàn tay */
+.orb-tl { left: 7%; top: 9%; animation: satFloatA 5.8s ease-in-out infinite; }
+.orb-tr { right: 7%; top: 9%; animation: satFloatB 6.2s ease-in-out infinite; }
+.orb-bl { left: 9%; bottom: 8%; animation: satFloatB 6.6s ease-in-out infinite; }
+.orb-br { right: 9%; bottom: 8%; animation: satFloatA 6.0s ease-in-out infinite; }
+
+/* Trạng thái khi bàn tay chạm / kích hoạt cục 3D */
+.touch-orb.touched,
+.touch-orb:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(59, 130, 246, 0.65);
+  box-shadow: 0 24px 48px rgba(37, 99, 235, 0.22), 0 0 0 5px rgba(59, 130, 246, 0.10);
+  transform: translateY(-8px) scale(1.08);
+  z-index: 6;
+}
+.touch-orb.touched img,
+.touch-orb:hover img {
+  transform: scale(1.12) rotate(-5deg);
+}
+.touch-orb.touched .orb-pill,
+.touch-orb:hover .orb-pill {
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #ffffff;
+}
+.touch-orb.touched .touch-ripple,
+.touch-orb:hover .touch-ripple {
+  animation: orbRipple 1.15s ease-out infinite;
+}
+@keyframes orbRipple {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+@media (max-width: 980px) {
+  .nav-inner { flex-wrap: wrap; justify-content: center; }
+  .nav-pill-group { flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 780px) {
+  .hero-3d-stage { height: 390px; }
+  .hand-3d-rig { width: 200px; height: 200px; }
+  .hand-3d-img { width: 195px; }
+  .touch-orb { padding: 0.45rem 0.55rem; border-radius: 20px; }
+  .touch-orb img { width: 52px; height: 52px; }
+  .orb-pill { font-size: 0.66rem; padding: 0.16rem 0.5rem; }
+  .orb-tl { left: 2%; top: 5%; }
+  .orb-tr { right: 2%; top: 5%; }
+  .orb-bl { left: 2%; bottom: 4%; }
+  .orb-br { right: 2%; bottom: 4%; }
+}
+
+  
+/* =========================================================
+   V3 UPGRADE: 3D OPENING WALLET + ORBITAL VISA CARDS
+   & 3D INTERACTIVE STAGES FOR ALL SUBPAGES
+   ========================================================= */
+
+/* Khung sân khấu 3D chung cho các trang phụ */
+.sub-3d-banner {
+  position: relative;
+  border-radius: 28px;
+  padding: 1.75rem 2rem;
+  margin-bottom: 1.75rem;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92) 0%, rgba(238, 244, 255, 0.88) 55%, rgba(224, 236, 255, 0.84) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 22px 50px rgba(30, 69, 214, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  overflow: hidden;
+  perspective: 1400px;
+}
+.sub-3d-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(30, 69, 214, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 69, 214, 0.035) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+}
+
+/* ---------- A. TRANG TỔNG QUAN: VÍ 3D MỞ NẮP + THẺ VISA XOAY VÒNG ---------- */
+.wallet-showcase-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.wallet-info-col h2 {
+  font-family: "Fraunces", "Newsreader", Georgia, serif;
+  font-size: clamp(1.55rem, 2.5vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.18;
+  margin-bottom: 0.55rem;
+  color: var(--ink);
+}
+.wallet-info-col h2 em {
+  color: var(--cobalt);
+  font-style: italic;
+}
+.wallet-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(30, 69, 214, 0.14);
+  border-radius: 16px;
+  padding: 0.65rem 1rem;
+  margin: 0.9rem 0 1.15rem;
+  box-shadow: 0 10px 24px rgba(30, 69, 214, 0.08);
+}
+.wallet-live-pill img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+.wallet-live-pill small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.wallet-live-pill strong {
+  font-size: 1.2rem;
+  color: var(--cobalt);
+  font-weight: 800;
+}
+.wallet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* Sân khấu 3D Ví mở ra & Thẻ VISA xoay vòng */
+.wallet-3d-stage {
+  position: relative;
+  height: 350px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1300px;
+  transform-style: preserve-3d;
+}
+.wallet-3d-aura {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(56, 189, 248, 0.16) 45%, transparent 72%);
+  filter: blur(26px);
+  pointer-events: none;
+  animation: walletAuraPulse 4.5s ease-in-out infinite;
+}
+@keyframes walletAuraPulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+.wallet-scene-rig {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+}
+
+/* Cụm vòng xoay 3D các thẻ VISA bên trong ví */
+.visa-carousel-anchor {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 70px, 0) scale(0.45);
+  opacity: 0;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+  z-index: 6;
+}
+.wallet-3d-stage.is-open .visa-carousel-anchor {
+  transform: translate3d(0, -14px, 28px) scale(1);
+  opacity: 1;
+}
+
+.visa-orbit-spinner {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  animation: visaOrbitSpin 11s linear infinite;
+}
+.wallet-3d-stage.fast-spin .visa-orbit-spinner {
+  animation-duration: 5.5s;
+}
+.wallet-3d-stage.is-open .visa-orbit-spinner:hover {
+  animation-play-state: paused;
+}
+
+@keyframes visaOrbitSpin {
+  from { transform: rotateX(-11deg) rotateY(0deg); }
+  to   { transform: rotateX(-11deg) rotateY(360deg); }
+}
+
+/* Từng thẻ VISA 3D */
+.visa-card-3d {
+  position: absolute;
+  left: -82px;
+  top: -50px;
+  width: 164px;
+  height: 102px;
+  border-radius: 15px;
+  padding: 12px 14px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backface-visibility: visible;
+  transform-style: preserve-3d;
+  box-shadow: 0 18px 34px rgba(15, 23, 42, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+}
+.visa-card-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.04) 48%, rgba(255,255,255,0.2) 100%);
+  pointer-events: none;
+}
+.vc-1 {
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0ea5e9 100%);
+  transform: rotateY(0deg) translateZ(118px);
+}
+.vc-2 {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+  transform: rotateY(90deg) translateZ(118px);
+}
+.vc-3 {
+  background: linear-gradient(135deg, #ea580c 0%, #f97316 55%, #fbbf24 100%);
+  transform: rotateY(180deg) translateZ(118px);
+}
+.vc-4 {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #a855f7 100%);
+  transform: rotateY(270deg) translateZ(118px);
+}
+.vc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.vc-chip {
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #fde68a, #f59e0b 65%, #b45309);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12);
+}
+.vc-ico {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3));
+}
+.vc-mid {
+  font-family: "Quicksand", sans-serif;
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  opacity: 0.9;
+  font-weight: 700;
+}
+.vc-bot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.vc-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+.vc-visa {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.28);
+}
+
+/* Đồng xu vàng 3D bay ra khi mở ví */
+.wallet-coin-float {
+  position: absolute;
+  top: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #fef08a 0%, #f59e0b 58%, #b45309 100%);
+  border: 2px solid #fde68a;
+  color: #78350f;
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px rgba(245, 158, 11, 0.42);
+  opacity: 0;
+  transform: translateY(70px) scale(0.4);
+  transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 8;
+  pointer-events: none;
+}
+.wallet-coin-1 { left: 26%; }
+.wallet-coin-2 { right: 24%; top: 26px; width: 28px; height: 28px; font-size: 0.78rem; }
+.wallet-3d-stage.is-open .wallet-coin-1 {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  animation: coinSpinFloat 3.4s ease-in-out infinite;
+}
+.wallet-3d-stage.is-open .wallet-coin-2 {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  animation: coinSpinFloat 4s ease-in-out infinite reverse;
+}
+@keyframes coinSpinFloat {
+  0%, 100% { transform: translateY(0px) rotateY(0deg); }
+  50% { transform: translateY(-12px) rotateY(180deg); }
+}
+
+/* Thân Ví 3D (mặt sau, lòng ví phát sáng, nắp mở, mặt trước kính mờ) */
+.wallet-body-3d {
+  position: absolute;
+  bottom: 24px;
+  width: 246px;
+  height: 138px;
+  transform-style: preserve-3d;
+  transform: rotateX(12deg) rotateY(-12deg);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 5;
+}
+.wallet-3d-stage.is-open .wallet-body-3d {
+  transform: rotateX(18deg) rotateY(-8deg) translateY(16px);
+}
+
+/* Mặt sau ví */
+.wallet-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #1e3a8a 0%, #1e45d6 55%, #3b82f6 100%);
+  transform: translateZ(-22px);
+  box-shadow: 0 28px 46px rgba(15, 23, 42, 0.28);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Ánh sáng tỏa ra từ lòng ví khi mở */
+.wallet-inner-glow {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: -8px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(125, 211, 252, 0.95) 0%, rgba(59, 130, 246, 0.45) 50%, transparent 75%);
+  filter: blur(10px);
+  transform: translateZ(0px);
+  opacity: 0.2;
+  transition: opacity 0.6s ease;
+}
+.wallet-3d-stage.is-open .wallet-inner-glow {
+  opacity: 1;
+}
+
+/* Nắp ví 3D mở bung lên phía sau */
+.wallet-flap-3d {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  height: 84px;
+  border-radius: 22px 22px 34px 34px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(219, 234, 254, 0.9) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 24px rgba(30, 69, 214, 0.18);
+  transform-origin: top center;
+  transform: translateZ(20px) rotateX(0deg);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+  z-index: 9;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+.wallet-flap-clasp {
+  width: 34px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e45d6, #38bdf8);
+  box-shadow: 0 2px 8px rgba(30, 69, 214, 0.35);
+}
+.wallet-3d-stage.is-open .wallet-flap-3d {
+  transform: translateZ(-20px) rotateX(148deg);
+  opacity: 0.72;
+}
+
+/* Mặt trước ví bằng kính mờ (Glassmorphism) */
+.wallet-front-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(219, 234, 254, 0.52) 50%, rgba(147, 197, 253, 0.42) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: inset 0 2px 14px rgba(255, 255, 255, 0.75), 0 16px 32px rgba(30, 69, 214, 0.2);
+  transform: translateZ(22px);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 7;
+}
+.wallet-front-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.wallet-brand-chip {
+  font-family: "Quicksand", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e3a8a;
+  background: rgba(255, 255, 255, 0.8);
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+}
+.wallet-buckle {
+  width: 46px;
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #1e45d6, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 6px;
+  box-shadow: 0 6px 14px rgba(30, 69, 214, 0.35);
+}
+.wallet-buckle::after {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
+}
+.wallet-front-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: "Quicksand", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+/* 2 Icon vệ tinh bay quanh ví 3D */
+.wallet-side-ico {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 20px rgba(30, 69, 214, 0.22));
+  pointer-events: none;
+  z-index: 3;
+}
+.wallet-side-left { left: 2%; bottom: 16%; animation: satFloatA 5.6s ease-in-out infinite; }
+.wallet-side-right { right: 2%; top: 14%; animation: satFloatB 6.2s ease-in-out infinite; }
+
+/* Icon 3D gắn góc phải các thẻ KPI Tổng quan */
+.kpi-card-3d {
+  position: relative;
+  overflow: hidden;
+}
+.kpi-ico-3d {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 16px rgba(30, 69, 214, 0.22));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.kpi-card-3d:hover .kpi-ico-3d {
+  transform: translateY(-5px) scale(1.12) rotate(-6deg);
+}
+
+/* ---------- B. TRANG SỔ THU/CHI: SÂN KHẤU 3D LỌC NHANH ---------- */
+.ledger-3d-deck {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.ledger-wallet-hub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 170px;
+  perspective: 900px;
+}
+.ledger-wallet-hub img {
+  width: 175px;
+  height: auto;
+  filter: drop-shadow(0 22px 28px rgba(30, 69, 214, 0.22));
+  animation: handFloat3D 4.8s ease-in-out infinite;
+}
+.ledger-3d-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.9rem;
+}
+.ledger-tile-3d {
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 10px 24px rgba(30, 69, 214, 0.06);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.ledger-tile-3d:hover {
+  transform: translateY(-5px) scale(1.03);
+  border-color: rgba(37, 99, 235, 0.5);
+  box-shadow: 0 18px 34px rgba(30, 69, 214, 0.14);
+}
+.ledger-tile-3d img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 8px 12px rgba(30, 69, 214, 0.2));
+  transition: transform 0.3s ease;
+}
+.ledger-tile-3d:hover img {
+  transform: scale(1.14) rotate(-6deg);
+}
+.ledger-tile-3d strong {
+  display: block;
+  font-family: "Quicksand", sans-serif;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.ledger-tile-3d small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* ---------- C. TRANG THỐNG KÊ: BỆ TRƯNG BÀY 3D ANALYTICS ---------- */
+.stats-3d-pedestals {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.15rem;
+}
+.stat-pedestal {
+  position: relative;
+  border-radius: 22px;
+  padding: 1.15rem 1.25rem;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 14px 32px rgba(30, 69, 214, 0.07);
+}
+.pedestal-ico-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pedestal-ico-wrap::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: 48px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(37, 99, 235, 0.32), transparent 72%);
+  filter: blur(3px);
+}
+.pedestal-ico-wrap img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  animation: orbFloat 4.6s ease-in-out infinite;
+  filter: drop-shadow(0 12px 16px rgba(30, 69, 214, 0.2));
+}
+.stat-pedestal small {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.stat-pedestal strong {
+  font-family: "Quicksand", sans-serif;
+  font-size: 1.12rem;
+  color: var(--ink);
+}
+.chart-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+.chart-card-head img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(30, 69, 214, 0.2));
+}
+
+/* ---------- D. TRANG DỰ BÁO: RADAR 3D & HỒ SƠ NGÂN HÀNG ---------- */
+.forecast-3d-radar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+.radar-visual-stage {
+  position: relative;
+  height: 210px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1000px;
+}
+.radar-disc {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(37, 99, 235, 0.22);
+  background:
+    radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(56, 189, 248, 0.06) 55%, transparent 72%),
+    repeating-radial-gradient(circle, transparent 0 36px, rgba(37, 99, 235, 0.12) 37px 38px);
+  transform: rotateX(66deg);
+  overflow: hidden;
+}
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgba(37, 99, 235, 0.45) 0deg, rgba(56, 189, 248, 0.15) 55deg, transparent 90deg);
+  animation: radarSpin 4s linear infinite;
+}
+@keyframes radarSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.radar-center-ico {
+  position: relative;
+  z-index: 4;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 24px rgba(30, 69, 214, 0.28));
+  animation: handFloat3D 4.5s ease-in-out infinite;
+}
+.radar-sat {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(30, 69, 214, 0.22));
+  z-index: 5;
+}
+.radar-sat-1 { left: 8%; top: 18%; animation: satFloatA 5.4s ease-in-out infinite; }
+.radar-sat-2 { right: 8%; top: 16%; animation: satFloatB 6s ease-in-out infinite; }
+.radar-sat-3 { right: 14%; bottom: 10%; animation: satFloatA 6.4s ease-in-out infinite; }
+
+.forecast-3d-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+.fc-pill-card {
+  background: rgba(255, 255, 255, 0.84);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  padding: 0.85rem 1rem;
+  box-shadow: 0 10px 24px rgba(30, 69, 214, 0.06);
+}
+.fc-pill-card small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.fc-pill-card strong {
+  font-family: "Quicksand", sans-serif;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .wallet-showcase-grid,
+  .ledger-3d-deck,
+  .forecast-3d-radar {
+    grid-template-columns: 1fr;
+  }
+  .stats-3d-pedestals {
+    grid-template-columns: 1fr;
+  }
+  .wallet-3d-stage {
+    height: 320px;
+  }
+}
+
+  
+/* =========================================================
+   V4 UPGRADE: 3D JUMPING LETTER LOGO, PUBLIC ZALO & VPBANK QR,
+   GMAIL SIGN-UP & ADMIN PRO APPROVAL SYSTEM
+   ========================================================= */
+
+/* 1. Logo chuyển động Elastic 3D (Co giãn mềm dẻo kiểu Kinetic Typography "maxt") */
+.logo {
+  perspective: 900px;
+}
+.logo-mark {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+  box-shadow: 0 6px 16px rgba(30, 69, 214, 0.28);
+}
+.logo:hover .logo-mark {
+  transform: rotateY(18deg) rotateX(-10deg) scale(1.08);
+  box-shadow: 0 12px 24px rgba(30, 69, 214, 0.38);
+}
+.logo-text-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: "Fredoka", "Quicksand", "Nunito", sans-serif;
+  font-weight: 600;
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
+  padding: 10px 6px 4px;
+  user-select: none;
+  cursor: pointer;
+}
+.logo-text-3d .l3d {
+  position: relative;
+  display: inline-block;
+  color: var(--ink);
+  transform-origin: center 86%;
+  will-change: transform;
+  z-index: 1;
+  transition: color 0.25s ease;
+}
+.logo-text-3d .l3d.c-flow {
+  color: var(--cobalt);
+}
+.logo-text-3d .l3d.is-flexing {
+  z-index: 5;
+}
+
+/* 2. Nút Tài khoản & Admin trên Header */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.auth-pill-btn {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid rgba(30, 69, 214, 0.16);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+  padding: 0.48rem 0.95rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  white-space: nowrap;
+}
+.auth-pill-btn:hover {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+  box-shadow: 0 6px 16px rgba(30, 69, 214, 0.12);
+}
+.auth-badge-mini {
+  font-size: 0.65rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  font-weight: 800;
+  background: #e2e8f0;
+  color: #334155;
+}
+.auth-badge-mini.is-pro {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #fff;
+}
+.auth-badge-mini.is-admin {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #fff;
+}
+.admin-nav-btn {
+  font-family: "Quicksand", "Nunito", sans-serif;
+  background: linear-gradient(135deg, #0f172a, #1e293b);
+  color: #fef08a;
+  border: none;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+  white-space: nowrap;
+}
+.admin-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* 3. Khối công khai QR VPBank & Zalo trên trang Pricing & Footer */
+.public-qr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.35rem;
+  margin-top: 1.75rem;
+}
+.qr-showcase-card {
+  background: #fff;
+  border: 1.5px solid rgba(30, 69, 214, 0.12);
+  border-radius: 24px;
+  padding: 1.35rem;
+  display: flex;
+  gap: 1.15rem;
+  align-items: center;
+  box-shadow: 0 14px 32px rgba(30, 69, 214, 0.06);
+}
+.qr-thumb-img {
+  width: 132px;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  cursor: zoom-in;
+  flex-shrink: 0;
+  transition: transform 0.28s ease;
+}
+.qr-thumb-img:hover {
+  transform: scale(1.05);
+}
+.transfer-syntax-box {
+  background: #eff6ff;
+  border: 1.5px dashed #3b82f6;
+  border-radius: 14px;
+  padding: 0.7rem 0.85rem;
+  margin: 0.75rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.transfer-syntax-box code {
+  font-family: "Plus Jakarta Sans", monospace;
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: #1e3a8a;
+  word-break: break-all;
+}
+
+/* Footer 4 cột có QR Zalo công khai */
+.footer-grid-4 {
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr 0.9fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+.footer-zalo-box {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 0.75rem;
+}
+.footer-zalo-box img {
+  width: 78px;
+  height: auto;
+  border-radius: 12px;
+  cursor: zoom-in;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+/* Modal rộng cho thanh toán & Admin */
+.modal-box-lg {
+  max-width: 540px;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.pay-qr-real {
+  width: 220px;
+  max-width: 100%;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+  margin: 0.65rem auto;
+  display: block;
+}
+.bank-meta-row {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.75rem 0.95rem;
+  font-size: 0.86rem;
+  margin-bottom: 0.75rem;
+}
+.bank-meta-row p {
+  margin: 0.2rem 0;
+}
+.admin-req-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0.85rem 0;
+}
+.admin-req-item {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.admin-req-item strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+.admin-req-item small {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.status-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+}
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-approved { background: #dcfce7; color: #166534; }
+
+.code-activate-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+.code-activate-row input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.52rem 0.8rem;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 960px) {
+  .footer-grid-4 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+  .footer-grid-4 { grid-template-columns: 1fr; }
+  .qr-showcase-card { flex-direction: column; text-align: center; }
+}
+
+  
+/* === GOOGLE SIGN-IN & RECEIPT UPLOAD (V9) === */
+.btn-google-oauth {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background: #ffffff;
+  color: #1f2937;
+  border: 1.5px solid #d1d5db;
+  border-radius: 999px;
+  padding: 0.7rem 1.15rem;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.btn-google-oauth:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.09);
+  transform: translateY(-1px);
+}
+.auth-or-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.95rem 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.auth-or-divider::before,
+.auth-or-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.receipt-upload-box {
+  margin: 0.75rem 0 0.65rem;
+  border: 1.5px dashed #93c5fd;
+  background: #f8fbff;
+  border-radius: 14px;
+  padding: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.receipt-upload-box:hover,
+.receipt-upload-box.is-dragover {
+  border-color: var(--cobalt);
+  background: #eff6ff;
+}
+.receipt-upload-box p {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.receipt-upload-box small {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.receipt-preview-wrap {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+}
+.receipt-preview-wrap img {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  cursor: zoom-in;
+  flex-shrink: 0;
+}
+.receipt-preview-meta {
+  flex: 1;
+  min-width: 0;
+}
+.receipt-preview-meta strong {
+  display: block;
+  font-size: 0.8rem;
+  color: #047857;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.receipt-preview-meta small {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* === DESIGNER FIXES (V11) === */
+/* 1. Mọi dòng tiền, trong túi bạn: chống đè chữ lên thẻ và icon 3D */
+.cobalt-showcase {
+  max-width: 1060px;
+  padding: 2.25rem 1rem;
+}
+.bg-grid-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 336px;
+  row-gap: 1.25rem;
+}
+.tile {
+  position: relative;
+  z-index: 2;
+  padding: 1.35rem 1.5rem;
+}
+.cobalt-3d-deco {
+  width: 96px;
+  z-index: 1;
+}
+.cobalt-3d-left {
+  left: -26px;
+  top: -34px;
+}
+.cobalt-3d-right {
+  right: -26px;
+  bottom: -30px;
+}
+@media (max-width: 920px) {
+  .cobalt-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1rem 0;
+  }
+  .bg-grid-tiles {
+    column-gap: 1rem;
+  }
+  .phone-frame {
+    position: relative;
+    width: min(100%, 300px);
+  }
+  .cobalt-3d-deco {
+    display: none;
+  }
+}
+
+/* 2. Khung trắng PRO Lock: căn giữa đều trên 0.5 - dưới 0.5, không ép khung */
+.pro-lock-wrap:not(.unlocked) {
+  min-height: 540px;
+}
+.pro-overlay {
+  padding: 3.75rem 1.5rem;
+  align-items: center;
+  justify-content: center;
+}
+.lock-box {
+  margin: auto 0;
+  padding: 2.25rem 2rem;
+}
+
+/* 3. Logo tĩnh hoàn toàn */
+.logo-text-3d .l3d {
+  will-change: auto;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* === DESIGNER FINAL FIXES (V12) === */
+/* 1. Thu nhỏ icon 3D (khiên & mục tiêu) thêm 10% (96px -> 86px) */
+.cobalt-3d-deco {
+  width: 86px;
+}
+.cobalt-3d-left {
+  left: -20px;
+  top: -28px;
+}
+.cobalt-3d-right {
+  right: -20px;
+  bottom: -26px;
+}
+
+/* 2. Xóa hoàn toàn đám mây & padding thừa quanh nút FREE TRIAL */
+.cloud-trial-btn {
+  padding: 0;
+}
+.cloud-aura,
+.cloud-layer {
+  display: none !important;
+}
+</style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="navbar">
+  <div class="container nav-inner">
+    <div class="logo" data-go="home">
+      <span class="logo-mark">
+        <svg viewBox="0 0 36 36" fill="none">
+          <path d="M11 11L25 18L11 25" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+          <circle cx="11" cy="11" r="3.2" fill="#fff"/>
+          <circle cx="25" cy="18" r="3.2" fill="#dbeafe"/>
+          <circle cx="11" cy="25" r="3.2" fill="#fff"/>
+        </svg>
+      </span>
+      <span class="logo-text-3d" aria-label="mekongflow"><span class="l3d" style="--i:0">m</span><span class="l3d" style="--i:1">e</span><span class="l3d" style="--i:2">k</span><span class="l3d" style="--i:3">o</span><span class="l3d" style="--i:4">n</span><span class="l3d" style="--i:5">g</span><span class="l3d c-flow" style="--i:6">f</span><span class="l3d c-flow" style="--i:7">l</span><span class="l3d c-flow" style="--i:8">o</span><span class="l3d c-flow" style="--i:9">w</span></span>
+    </div>
+
+    <nav class="nav-pill-group">
+      <button class="nav-tab active" data-page="home">Trang chủ</button>
+      <button class="nav-tab" data-page="overview">Tổng quan</button>
+      <button class="nav-tab" data-page="ledger">Sổ thu/chi</button>
+      <button class="nav-tab" data-page="stats">Thống kê</button>
+      <button class="nav-tab" data-page="forecast">Dự báo <span class="tag-pro">PRO</span></button>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="auth-pill-btn" id="authHeaderBtn">
+        <span id="authHeaderLabel">Đăng nhập</span>
+        <span class="auth-badge-mini hidden" id="authHeaderBadge">FREE</span>
+      </button>
+      <button type="button" class="admin-nav-btn hidden" id="adminHeaderBtn">🛡️ Duyệt PRO</button>
+      <button class="cloud-trial-btn" data-go="pricing" id="headerPlanBtn" aria-label="Dùng thử miễn phí">
+        <span class="cloud-btn-core">
+          <span class="cloud-spark">✦</span>
+          <span id="headerPlanText">FREE TRIAL</span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ========== 1. TRANG CHỦ ========== -->
+  <section id="page-home" class="page-view active">
+    <div class="hero-editorial">
+      <!-- 2 vật thể 3D nổi kiểu Fintech -->
+      <div class="float-badge badge-left" aria-hidden="true">
+        <span class="fb-dot"></span>
+        <div>
+          <small>Dòng tiền hôm nay</small>
+          <strong id="floatBalanceText">+2.880.000đ</strong>
+        </div>
+      </div>
+      <div class="float-badge badge-right" aria-hidden="true">
+        <span class="fb-icon">⚡</span>
+        <div>
+          <small>Cảnh báo 30 ngày</small>
+          <strong>Tuần 3: -8,5tr</strong>
+        </div>
+      </div>
+
+      <div class="container hero-z">
+        <p class="eyebrow">Fintech • Quản lý dòng tiền thông minh ĐBSCL</p>
+        <h1 class="serif-title">
+          Giúp hộ kinh doanh<br>
+          <em>làm chủ</em> dòng tiền mỗi ngày.
+        </h1>
+        <p class="hero-sub">
+          Trợ lý tài chính số cho hộ bán lẻ, quán ăn và dịch vụ tại Đồng bằng sông Cửu Long.
+          Ghi chép thu chi gọn nhẹ, cảnh báo thiếu hụt trước 30 ngày và theo dõi mốc doanh thu 1 tỷ đồng/năm.
+        </p>
+        <div class="hero-cta">
+          <button class="btn-cobalt btn-lg" data-go="ledger">Dùng thử Sổ thu/chi (Free) →</button>
+          <button class="btn-outline btn-lg" data-go="pricing">Xem khác biệt Free / Pro</button>
+        </div>
+
+        <!-- Sân khấu Bàn tay 3D tương tác chạm vào các cục 3D -->
+        <div class="hero-3d-stage" id="hero3dStage">
+          <div class="hero-3d-ring" aria-hidden="true"></div>
+          <div class="hero-3d-orbit" aria-hidden="true"></div>
+
+          <!-- Đường mạch kết nối mềm mại giữa Bàn tay trung tâm và 4 cục 3D -->
+          <svg class="touch-circuits" viewBox="0 0 840 440" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="beamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.2"/>
+                <stop offset="50%" stop-color="#2563eb" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.25"/>
+              </linearGradient>
+            </defs>
+            <path id="beam-tl" class="circuit-path" d="M 420 220 C 310 215, 255 135, 155 112" />
+            <path id="beam-tr" class="circuit-path" d="M 420 220 C 530 215, 585 135, 685 112" />
+            <path id="beam-bl" class="circuit-path" d="M 420 220 C 310 235, 255 315, 165 332" />
+            <path id="beam-br" class="circuit-path" d="M 420 220 C 530 235, 585 315, 675 332" />
+            <circle class="circuit-pulse" r="4.5" fill="#2563eb">
+              <animateMotion dur="3.4s" repeatCount="indefinite" path="M 420 220 C 310 215, 255 135, 155 112" />
+            </circle>
+            <circle class="circuit-pulse" r="4.5" fill="#10b981">
+              <animateMotion dur="3.8s" repeatCount="indefinite" begin="0.8s" path="M 420 220 C 530 215, 585 135, 685 112" />
+            </circle>
+            <circle class="circuit-pulse" r="4.5" fill="#6366f1">
+              <animateMotion dur="4.1s" repeatCount="indefinite" begin="1.5s" path="M 420 220 C 310 235, 255 315, 165 332" />
+            </circle>
+            <circle class="circuit-pulse" r="4.5" fill="#f59e0b">
+              <animateMotion dur="3.6s" repeatCount="indefinite" begin="2.1s" path="M 420 220 C 530 235, 585 315, 675 332" />
+            </circle>
+          </svg>
+
+          <!-- 4 Cục 3D tài chính được bàn tay chạm & kích hoạt -->
+          <button type="button" class="touch-orb orb-tl" data-beam="beam-tl" data-reach-x="-26" data-reach-y="-16" data-rot-y="-18" data-rot-x="14" data-go="overview">
+            <span class="touch-ripple" aria-hidden="true"></span>
+            <img src="assets/3d-growth.png" alt="Tăng trưởng dòng tiền 3D" />
+            <span class="orb-pill">Tăng trưởng +10.7%</span>
+          </button>
+
+          <button type="button" class="touch-orb orb-tr" data-beam="beam-tr" data-reach-x="26" data-reach-y="-16" data-rot-y="18" data-rot-x="14" data-go="stats">
+            <span class="touch-ripple" aria-hidden="true"></span>
+            <img src="assets/3d-candlestick.png" alt="Biểu đồ nến 3D" />
+            <span class="orb-pill">Thống kê thu/chi</span>
+          </button>
+
+          <button type="button" class="touch-orb orb-bl" data-beam="beam-bl" data-reach-x="-24" data-reach-y="16" data-rot-y="-16" data-rot-x="-14" data-go="ledger">
+            <span class="touch-ripple" aria-hidden="true"></span>
+            <img src="assets/3d-report.png" alt="Sổ thu chi 3D" />
+            <span class="orb-pill">Sổ thu/chi nhanh</span>
+          </button>
+
+          <button type="button" class="touch-orb orb-br" data-beam="beam-br" data-reach-x="24" data-reach-y="16" data-rot-y="16" data-rot-x="-14" data-go="forecast">
+            <span class="touch-ripple" aria-hidden="true"></span>
+            <img src="assets/3d-target.png" alt="Dự báo mục tiêu 3D" />
+            <span class="orb-pill">Mục tiêu & Dự báo</span>
+          </button>
+
+          <!-- Bàn tay 3D trung tâm -->
+          <div class="hand-3d-rig" id="hand3dRig" title="Chạm vào các khối 3D xung quanh">
+            <div class="hand-3d-float">
+              <div class="hand-touch-wave" aria-hidden="true"></div>
+              <img src="assets/3d-hand-hero.png" alt="Bàn tay 3D quản lý tài chính MekongFlow" class="hand-3d-img" />
+            </div>
+          </div>
+
+          <div class="hand-3d-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Dải thẻ 3D trượt vô tận (Marquee) -->
+      <div class="marquee-wrap">
+        <div class="marquee-track">
+          <div class="strip-card card-dark">
+            <img src="assets/3d-report.png" class="strip-3d-ico" alt="" /><span class="strip-num">01</span>
+            <h3>Ghi chép nhanh</h3>
+            <p>Nhập bằng câu nói, ảnh hóa đơn hoặc form chuẩn CRUD.</p>
+          </div>
+          <div class="strip-card card-cobalt">
+            <img src="assets/3d-shield.png" class="strip-3d-ico" alt="" /><span class="strip-num">02</span>
+            <h3>Tách ví rõ ràng</h3>
+            <p>Phân biệt rạch ròi tiền buôn bán và tiền gia đình.</p>
+          </div>
+          <div class="strip-card card-light">
+            <img src="assets/3d-target.png" class="strip-3d-ico" alt="" /><span class="strip-num">03</span>
+            <h3>Mốc thuế 1 tỷ</h3>
+            <p>Theo dõi doanh thu lũy kế theo quy định tự kê khai 2026.</p>
+          </div>
+          <div class="strip-card card-amber">
+            <img src="assets/3d-candlestick.png" class="strip-3d-ico" alt="" /><span class="strip-num">04</span>
+            <h3>Dự báo 30 ngày</h3>
+            <p>Cảnh báo sớm tuần thiếu vốn nhập hàng theo mùa vụ ĐBSCL.</p>
+          </div>
+          <div class="strip-card card-slate">
+            <img src="assets/3d-growth.png" class="strip-3d-ico" alt="" /><span class="strip-num">05</span>
+            <h3>Hồ sơ vay vốn</h3>
+            <p>Xuất báo cáo 6–12 tháng minh bạch để làm việc với ngân hàng.</p>
+          </div>
+
+          <!-- Bản sao nối đuôi để trượt vô tận mượt mà -->
+          <div class="strip-card card-dark" aria-hidden="true">
+            <img src="assets/3d-report.png" class="strip-3d-ico" alt="" /><span class="strip-num">01</span>
+            <h3>Ghi chép nhanh</h3>
+            <p>Nhập bằng câu nói, ảnh hóa đơn hoặc form chuẩn CRUD.</p>
+          </div>
+          <div class="strip-card card-cobalt" aria-hidden="true">
+            <img src="assets/3d-shield.png" class="strip-3d-ico" alt="" /><span class="strip-num">02</span>
+            <h3>Tách ví rõ ràng</h3>
+            <p>Phân biệt rạch ròi tiền buôn bán và tiền gia đình.</p>
+          </div>
+          <div class="strip-card card-light" aria-hidden="true">
+            <img src="assets/3d-target.png" class="strip-3d-ico" alt="" /><span class="strip-num">03</span>
+            <h3>Mốc thuế 1 tỷ</h3>
+            <p>Theo dõi doanh thu lũy kế theo quy định tự kê khai 2026.</p>
+          </div>
+          <div class="strip-card card-amber" aria-hidden="true">
+            <img src="assets/3d-candlestick.png" class="strip-3d-ico" alt="" /><span class="strip-num">04</span>
+            <h3>Dự báo 30 ngày</h3>
+            <p>Cảnh báo sớm tuần thiếu vốn nhập hàng theo mùa vụ ĐBSCL.</p>
+          </div>
+          <div class="strip-card card-slate" aria-hidden="true">
+            <img src="assets/3d-growth.png" class="strip-3d-ico" alt="" /><span class="strip-num">05</span>
+            <h3>Hồ sơ vay vốn</h3>
+            <p>Xuất báo cáo 6–12 tháng minh bạch để làm việc với ngân hàng.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mảng xanh Cobalt + Phone Mockup lơ lửng 3D -->
+    <div class="cobalt-band">
+      <div class="container">
+        <h2 class="serif-title serif-white">Mọi dòng tiền, <em>trong túi bạn.</em></h2>
+        <div class="cobalt-showcase">
+          <img src="assets/3d-shield.png" class="cobalt-3d-deco cobalt-3d-left" alt="" aria-hidden="true" />
+          <img src="assets/3d-target.png" class="cobalt-3d-deco cobalt-3d-right" alt="" aria-hidden="true" />
+          <div class="bg-grid-tiles">
+            <div class="tile"><span>Doanh thu ngày</span><strong>+4.250.000đ</strong></div>
+            <div class="tile"><span>Nhập hàng</span><strong>-1.370.000đ</strong></div>
+            <div class="tile"><span>Lãi ước tính</span><strong>+2.880.000đ</strong></div>
+            <div class="tile"><span>Cảnh báo sớm</span><strong>Tuần 3 -8,5tr</strong></div>
+          </div>
+
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-body">
+              <p class="phone-eyebrow">Hôm nay • Tạp hóa Ba Tý</p>
+              <h3>Số dư khả dụng</h3>
+              <div class="phone-balance" id="homePhoneBalance">+2.880.000đ</div>
+              <div class="phone-bar-label">
+                <span>Mốc 1 tỷ/năm</span>
+                <strong id="homePhoneTax">68%</strong>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="homePhoneBar" style="width:68%"></div></div>
+              <button class="btn-cobalt full-btn" data-go="overview">Mở bảng điều khiển →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khối Editorial: So sánh giá trị -->
+    <div class="container editorial-split">
+      <div>
+        <h2 class="serif-title serif-md">
+          Bắt đầu <em>miễn phí</em>,<br>
+          chỉ nâng cấp khi<br>
+          bạn thật sự cần.
+        </h2>
+      </div>
+      <div class="split-cards">
+        <div class="clean-card clickable tilt-3d" data-go="ledger">
+          <img src="assets/3d-report.png" class="card-3d-badge" alt="Sổ thu chi 3D" />
+          <span class="mini-label">Gói FREE • 0đ/tháng</span>
+          <h3>Đủ dùng để ghi sổ hằng ngày</h3>
+          <p>Quản lý thu chi (Thêm – Sửa – Xóa), tìm kiếm, lọc theo tháng, lưu tự động và xem biểu đồ tròn/cột.</p>
+          <span class="card-link">Vào Sổ thu/chi →</span>
+        </div>
+        <div class="clean-card clean-card-cobalt clickable tilt-3d" data-go="pricing">
+          <img src="assets/3d-target.png" class="card-3d-badge" alt="Dự báo dòng tiền 3D" />
+          <span class="mini-label label-white">Gói PRO • 99.000đ/tháng</span>
+          <h3>Quản trị & Dự báo dòng tiền AI</h3>
+          <p>Mở khóa dự báo thiếu hụt 30 ngày, theo dõi sát mốc doanh thu 1 tỷ và xuất Hồ sơ dòng tiền ngân hàng.</p>
+          <span class="card-link link-white">Xem bảng so sánh →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. TỔNG QUAN ========== -->
+  <section id="page-overview" class="page-view">
+    <div class="container page-pad">
+      <div class="page-header">
+        <div class="page-header-3d">
+          <div class="page-3d-orb"><img src="assets/icons/ico-wallet-card.png" alt="Tổng quan 3D" /></div>
+          <div>
+            <p class="eyebrow">Bảng điều khiển</p>
+            <h1 class="serif-title serif-md">Tổng quan <em>tài chính</em></h1>
+          </div>
+        </div>
+        <span class="status-pill">● Lưu tự động trên LocalStorage</span>
+      </div>
+
+      <!-- Sân khấu Ví 3D mở nắp & Các thẻ VISA xoay vòng tròn 3D -->
+      <div class="sub-3d-banner">
+        <div class="wallet-showcase-grid">
+          <div class="wallet-info-col">
+            <p class="eyebrow">Ví dòng tiền 3D tương tác</p>
+            <h2>Mở ví thông minh, <em>tách bạch</em> mọi nguồn tiền.</h2>
+            <p class="muted">Quản lý đồng thời tiền bán hàng, quỹ nhập hàng, quỹ thuế 1 tỷ và hồ sơ tín dụng ngân hàng ngay trong một chiếc ví số trực quan.</p>
+            <div class="wallet-live-pill">
+              <img src="assets/icons/ico-wallet-coin.png" alt="Số dư ví 3D" />
+              <div>
+                <small>Số dư khả dụng trong ví</small>
+                <strong id="walletLiveBalance">+2.880.000đ</strong>
+              </div>
+            </div>
+            <div class="wallet-controls">
+              <button type="button" class="btn-cobalt" id="toggleWalletBtn">Đóng nắp ví 3D</button>
+              <button type="button" class="btn-outline" id="toggleSpinBtn">Tăng tốc xoay VISA ⚡</button>
+            </div>
+          </div>
+
+          <div class="wallet-3d-stage is-open" id="wallet3dStage">
+            <div class="wallet-3d-aura" aria-hidden="true"></div>
+            <img src="assets/icons/ico-bank.png" class="wallet-side-ico wallet-side-left" alt="" aria-hidden="true" />
+            <img src="assets/icons/ico-vault.png" class="wallet-side-ico wallet-side-right" alt="" aria-hidden="true" />
+
+            <div class="wallet-scene-rig" id="walletSceneRig">
+              <!-- Đồng xu vàng 3D bay lên từ ví -->
+              <span class="wallet-coin-float wallet-coin-1" aria-hidden="true">$</span>
+              <span class="wallet-coin-float wallet-coin-2" aria-hidden="true">₫</span>
+
+              <!-- 4 Thẻ VISA 3D xoay vòng vòng quanh nhau -->
+              <div class="visa-carousel-anchor">
+                <div class="visa-orbit-spinner" id="visaOrbitSpinner">
+                  <div class="visa-card-3d vc-1" data-go="ledger" title="Xem Sổ thu/chi">
+                    <div class="vc-top">
+                      <span class="vc-chip"></span>
+                      <img src="assets/icons/ico-wallet-coin.png" class="vc-ico" alt="" />
+                    </div>
+                    <div class="vc-mid">4532 •••• •••• 8826</div>
+                    <div class="vc-bot">
+                      <span class="vc-label">Mekong Business</span>
+                      <span class="vc-visa">VISA</span>
+                    </div>
+                  </div>
+
+                  <div class="visa-card-3d vc-2" data-go="stats" title="Xem Thống kê">
+                    <div class="vc-top">
+                      <span class="vc-chip"></span>
+                      <img src="assets/icons/ico-bar-chart.png" class="vc-ico" alt="" />
+                    </div>
+                    <div class="vc-mid">4916 •••• •••• 2026</div>
+                    <div class="vc-bot">
+                      <span class="vc-label">Cashflow Black</span>
+                      <span class="vc-visa">VISA</span>
+                    </div>
+                  </div>
+
+                  <div class="visa-card-3d vc-3" data-go="forecast" title="Theo dõi mốc thuế 1 tỷ">
+                    <div class="vc-top">
+                      <span class="vc-chip"></span>
+                      <img src="assets/icons/ico-scale.png" class="vc-ico" alt="" />
+                    </div>
+                    <div class="vc-mid">4024 •••• •••• 1000</div>
+                    <div class="vc-bot">
+                      <span class="vc-label">Quỹ Thuế 1 Tỷ</span>
+                      <span class="vc-visa">VISA</span>
+                    </div>
+                  </div>
+
+                  <div class="visa-card-3d vc-4" data-go="pricing" title="Hồ sơ tín dụng Pro">
+                    <div class="vc-top">
+                      <span class="vc-chip"></span>
+                      <img src="assets/icons/ico-bank.png" class="vc-ico" alt="" />
+                    </div>
+                    <div class="vc-mid">4716 •••• •••• 9900</div>
+                    <div class="vc-bot">
+                      <span class="vc-label">Bank Credit Pro</span>
+                      <span class="vc-visa">VISA</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Thân ví 3D có nắp mở & kính mờ -->
+              <div class="wallet-body-3d" id="walletBodyClick" title="Bấm để mở / đóng ví 3D">
+                <div class="wallet-back"></div>
+                <div class="wallet-inner-glow"></div>
+                <div class="wallet-flap-3d">
+                  <span class="wallet-flap-clasp"></span>
+                </div>
+                <div class="wallet-front-glass">
+                  <div class="wallet-front-top">
+                    <span class="wallet-brand-chip">MekongFlow Wallet</span>
+                    <span class="wallet-buckle"></span>
+                  </div>
+                  <div class="wallet-front-bot">
+                    <span>4 THẺ ĐANG HOẠT ĐỘNG</span>
+                    <span>● 3D LIVE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="clean-card clickable tilt-3d kpi-card-3d" data-go="ledger">
+          <img src="assets/icons/ico-wallet-coin.png" class="kpi-ico-3d" alt="" />
+          <span class="mini-label">Tổng thu</span>
+          <div class="kpi-num text-cobalt" id="ovTotalIn">0đ</div>
+          <p>Bấm để xem chi tiết sổ thu/chi →</p>
+        </div>
+        <div class="clean-card clickable tilt-3d kpi-card-3d" data-go="ledger">
+          <img src="assets/icons/ico-receipt.png" class="kpi-ico-3d" alt="" />
+          <span class="mini-label">Tổng chi</span>
+          <div class="kpi-num text-rose" id="ovTotalOut">0đ</div>
+          <p>Nhập hàng, chi phí vận hành →</p>
+        </div>
+        <div class="clean-card clean-card-cobalt clickable tilt-3d kpi-card-3d" data-go="stats">
+          <img src="assets/icons/ico-wallet-card.png" class="kpi-ico-3d" alt="" />
+          <span class="mini-label label-white">Số dư hiện tại</span>
+          <div class="kpi-num" id="ovBalance">0đ</div>
+          <p style="color:#dbeafe;">Xem biểu đồ thống kê →</p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:1.5rem;">
+        <div class="clean-card">
+          <div class="card-head">
+            <h3>Giao dịch gần đây</h3>
+            <button class="text-btn" data-go="ledger">Xem tất cả →</button>
+          </div>
+          <ul id="recentList" class="mini-list"></ul>
+        </div>
+
+        <div class="clean-card">
+          <div class="card-head">
+            <h3>Mốc doanh thu 1 tỷ đồng/năm</h3>
+            <button class="text-btn" data-go="forecast">Mở dự báo →</button>
+          </div>
+          <p class="muted">Ước tính doanh thu lũy kế năm 2026 (giả lập nền 680 triệu + giao dịch bạn nhập).</p>
+          <div class="tax-block">
+            <div class="phone-bar-label">
+              <span>Tiến độ mốc thuế</span>
+              <strong id="ovTaxText">68%</strong>
+            </div>
+            <div class="progress-track light-track"><div class="progress-fill" id="ovTaxBar" style="width:68%"></div></div>
+          </div>
+          <button class="btn-cobalt full-btn" data-go="pricing" id="ovCtaBtn">Nâng cấp Pro để mở Dự báo 30 ngày →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 3. SỔ THU / CHI (CRUD) ========== -->
+  <section id="page-ledger" class="page-view">
+    <div class="container page-pad">
+      <div class="page-header">
+        <div class="page-header-3d">
+          <div class="page-3d-orb"><img src="assets/icons/ico-receipt.png" alt="Sổ thu chi 3D" /></div>
+          <div>
+            <p class="eyebrow">Gói Cơ bản • Miễn phí</p>
+            <h1 class="serif-title serif-md">Sổ quản lý <em>thu / chi</em></h1>
+          </div>
+        </div>
+        <button class="btn-outline" data-go="stats">Xem biểu đồ →</button>
+      </div>
+
+      <!-- Sân khấu 3D Sổ thu/chi & Lọc nhanh -->
+      <div class="sub-3d-banner">
+        <div class="ledger-3d-deck">
+          <div class="ledger-wallet-hub">
+            <img src="assets/3d-glass-wallet.png" alt="Ví kính 3D MekongFlow" />
+          </div>
+          <div>
+            <p class="eyebrow">Thao tác nhanh 3D</p>
+            <div class="ledger-3d-tiles">
+              <button type="button" class="ledger-tile-3d tilt-3d" data-quick-filter="all">
+                <img src="assets/icons/ico-scale.png" alt="" />
+                <div><strong>Cân đối sổ</strong><small>Xem tất cả thu & chi</small></div>
+              </button>
+              <button type="button" class="ledger-tile-3d tilt-3d" data-quick-filter="thu">
+                <img src="assets/icons/ico-wallet-coin.png" alt="" />
+                <div><strong>Khoản Thu</strong><small>Lọc nhanh tiền vào</small></div>
+              </button>
+              <button type="button" class="ledger-tile-3d tilt-3d" data-quick-filter="chi">
+                <img src="assets/icons/ico-phone-pay.png" alt="" />
+                <div><strong>Khoản Chi</strong><small>Lọc nhanh tiền ra</small></div>
+              </button>
+              <button type="button" class="ledger-tile-3d tilt-3d" data-quick-filter="search">
+                <img src="assets/icons/ico-search-doc.png" alt="" />
+                <div><strong>Tra cứu nhanh</strong><small>Tìm theo hóa đơn</small></div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="clean-card">
+        <h3 id="formHeading" style="margin-bottom:1rem;">Thêm khoản thu / chi mới</h3>
+        <div class="tools">
+          <button type="button" class="btn-outline" id="csvOut">Tải sổ (Excel/CSV)</button>
+          <button type="button" class="btn-outline" id="csvIn">Nhập từ CSV</button>
+          <button type="button" class="btn-outline" id="priorBtn">Doanh thu trước khi dùng app</button>
+          <button type="button" class="btn-outline" id="wipeBtn">Xóa toàn bộ sổ</button>
+          <input type="file" id="csvFile" accept=".csv" hidden />
+        </div>
+        <form id="form-chi-tieu" class="tx-form">
+          <input type="hidden" id="editId" value="" />
+          <div class="field">
+            <label>Ngày</label>
+            <input type="date" id="txDate" required />
+          </div>
+          <div class="field field-grow">
+            <label>Mô tả khoản mục</label>
+            <input type="text" id="txDesc" placeholder="VD: Bán 3 bao gạo, Nhập nước ngọt..." required />
+          </div>
+          <div class="field">
+            <label>Loại</label>
+            <select id="txType">
+              <option value="thu">Thu</option>
+              <option value="chi">Chi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Danh mục</label>
+            <select id="txCat">
+              <option value="Bán hàng">Bán hàng</option>
+              <option value="Nhập hàng">Nhập hàng</option>
+              <option value="Tiền nhà">Tiền nhà</option>
+              <option value="Điện nước">Điện nước</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Số tiền (VNĐ)</label>
+            <input type="number" id="txAmount" min="1000" step="1000" placeholder="900000" required />
+          </div>
+          <div class="form-btns">
+            <button type="submit" id="submitBtn" class="btn-cobalt">Thêm +</button>
+            <button type="button" id="cancelEditBtn" class="btn-outline hidden">Hủy sửa</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="clean-card" style="margin-top:1.5rem;">
+        <div class="filter-bar">
+          <input type="text" id="searchInput" placeholder="🔍 Tìm theo mô tả hoặc danh mục..." />
+          <select id="filterType">
+            <option value="all">Tất cả (Thu & Chi)</option>
+            <option value="thu">Chỉ khoản Thu</option>
+            <option value="chi">Chỉ khoản Chi</option>
+          </select>
+          <input type="month" id="filterMonth" />
+          <button id="clearFilterBtn" class="btn-outline">Xóa lọc</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Mô tả</th>
+                <th>Danh mục</th>
+                <th>Loại</th>
+                <th class="text-right">Số tiền</th>
+                <th class="text-center">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+          <p id="emptyState" class="empty-state hidden">Chưa có khoản thu/chi nào phù hợp.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 4. THỐNG KÊ (CHART.JS) ========== -->
+  <section id="page-stats" class="page-view">
+    <div class="container page-pad">
+      <div class="page-header">
+        <div class="page-header-3d">
+          <div class="page-3d-orb"><img src="assets/icons/ico-bar-chart.png" alt="Biểu đồ 3D" /></div>
+          <div>
+            <p class="eyebrow">Phân tích trực quan</p>
+            <h1 class="serif-title serif-md">Biểu đồ <em>thống kê</em></h1>
+          </div>
+        </div>
+        <span class="status-pill">Chart.js</span>
+      </div>
+
+      <!-- Bệ trưng bày 3D Phân tích dữ liệu -->
+      <div class="sub-3d-banner">
+        <div class="stats-3d-pedestals">
+          <div class="stat-pedestal tilt-3d">
+            <div class="pedestal-ico-wrap"><img src="assets/icons/ico-pie-chart.png" alt="" /></div>
+            <div>
+              <small>Biên lợi nhuận gộp</small>
+              <strong id="statsMarginText">67.8%</strong>
+            </div>
+          </div>
+          <div class="stat-pedestal tilt-3d">
+            <div class="pedestal-ico-wrap"><img src="assets/icons/ico-bar-chart.png" alt="" /></div>
+            <div>
+              <small>Tổng số giao dịch</small>
+              <strong id="statsCountText">4 khoản mục</strong>
+            </div>
+          </div>
+          <div class="stat-pedestal tilt-3d">
+            <div class="pedestal-ico-wrap"><img src="assets/icons/ico-folder-chart.png" alt="" /></div>
+            <div>
+              <small>Danh mục hoạt động</small>
+              <strong id="statsCatCountText">3 danh mục</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="clean-card tilt-3d">
+          <div class="chart-card-head">
+            <h3>Tỷ lệ Thu / Chi</h3>
+            <img src="assets/icons/ico-pie-chart.png" alt="" />
+          </div>
+          <div class="chart-box"><canvas id="pieChart"></canvas></div>
+        </div>
+        <div class="clean-card tilt-3d">
+          <div class="chart-card-head">
+            <h3>Tổng Thu / Chi theo ngày</h3>
+            <img src="assets/icons/ico-bar-chart.png" alt="" />
+          </div>
+          <div class="chart-box"><canvas id="barChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="clean-card" style="margin-top:1.5rem;">
+        <h3>Tỷ trọng theo danh mục</h3>
+        <div id="categoryBreakdown" class="cat-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 5. DỰ BÁO 30 NGÀY (KHÓA PRO) ========== -->
+  <section id="page-forecast" class="page-view">
+    <div class="container page-pad">
+      <div class="page-header">
+        <div class="page-header-3d">
+          <div class="page-3d-orb"><img src="assets/icons/ico-megaphone.png" alt="Dự báo 3D" /></div>
+          <div>
+            <p class="eyebrow">Tính năng nâng cao • Gói Pro</p>
+            <h1 class="serif-title serif-md">Dự báo <em>30 ngày</em> & Hồ sơ vốn</h1>
+          </div>
+        </div>
+        <span class="status-pill" id="forecastStatusBadge">🔒 Đang khóa (Cần gói Pro)</span>
+      </div>
+
+      <!-- Sân khấu Radar 3D Dự báo & Hồ sơ vốn -->
+      <div class="sub-3d-banner">
+        <div class="forecast-3d-radar">
+          <div class="radar-visual-stage">
+            <div class="radar-disc" aria-hidden="true"><div class="radar-sweep"></div></div>
+            <img src="assets/icons/ico-megaphone.png" class="radar-center-ico" alt="Radar dự báo 3D" />
+            <img src="assets/icons/ico-bank.png" class="radar-sat radar-sat-1" alt="" aria-hidden="true" />
+            <img src="assets/icons/ico-vault.png" class="radar-sat radar-sat-2" alt="" aria-hidden="true" />
+            <img src="assets/3d-target.png" class="radar-sat radar-sat-3" alt="" aria-hidden="true" />
+          </div>
+          <div>
+            <p class="eyebrow">Hệ thống cảnh báo sớm AI</p>
+            <div class="forecast-3d-pills">
+              <div class="fc-pill-card tilt-3d">
+                <small>Tầm nhìn dòng tiền</small>
+                <strong>30 ngày (4 tuần)</strong>
+              </div>
+              <div class="fc-pill-card tilt-3d">
+                <small>Chuẩn hồ sơ vốn</small>
+                <strong>6 – 12 tháng PDF</strong>
+              </div>
+              <div class="fc-pill-card tilt-3d">
+                <small>Cảnh báo mốc thuế</small>
+                <strong>Ngưỡng 1 tỷ/năm</strong>
+              </div>
+              <div class="fc-pill-card tilt-3d">
+                <small>Bảo mật dữ liệu</small>
+                <strong>Lưu cục bộ 100%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pro-lock-wrap" id="proLockWrap">
+        <div class="pro-overlay">
+          <div class="lock-box">
+            <img src="assets/3d-shield.png" class="lock-3d-shield" alt="MekongFlow Pro 3D" />
+            <p class="eyebrow">MekongFlow Pro</p>
+            <h2 class="serif-title serif-sm">Mở khóa dự báo dòng tiền AI</h2>
+            <p class="muted" style="margin:0.75rem 0 1.25rem;">
+              Bạn đang dùng tốt bản <strong>FREE</strong> để ghi sổ. Nâng cấp lên <strong>PRO (99.000đ/tháng)</strong> để thấy trước tuần thiếu hụt tiền mặt, theo dõi mốc thuế 1 tỷ và xuất Hồ sơ dòng tiền gửi ngân hàng.
+            </p>
+            <button class="btn-cobalt btn-lg" data-go="pricing">Xem gói Pro & Nâng cấp →</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="clean-card">
+            <h3>Ước tính số dư 4 tuần tới (triệu đồng)</h3>
+            <div class="chart-box"><canvas id="forecastChart"></canvas></div>
+          </div>
+          <div class="clean-card">
+            <h3>Cảnh báo & Khuyến nghị</h3>
+            <div class="alert-box" id="fcAlert"></div>
+            <div class="info-box" id="fcTip"></div>
+            <hr class="divider">
+            <h3>Xuất Hồ sơ dòng tiền (6–12 tháng)</h3>
+            <p class="muted" style="margin:0.4rem 0 0.85rem;">Báo cáo tổng hợp giúp chủ hộ làm việc với ngân hàng khi cần vốn.</p>
+            <button id="exportProfileBtn" class="btn-cobalt full-btn">Xuất hồ sơ dòng tiền (in / lưu PDF)</button>
+            <p id="exportMsg" class="muted" style="color:#1e45d6; margin-top:0.5rem; font-weight:600;"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 6. NÂNG CẤP & SO SÁNH GÓI ========== -->
+  <section id="page-pricing" class="page-view">
+    <div class="container page-pad">
+      <div class="page-header">
+        <div class="page-header-3d">
+          <div class="page-3d-orb"><img src="assets/icons/ico-vault.png" alt="Bảo mật 3D" /></div>
+          <div>
+            <p class="eyebrow">Minh bạch chi phí</p>
+            <h1 class="serif-title serif-md">Chọn gói <em>phù hợp</em></h1>
+          </div>
+        </div>
+        <span class="status-pill" id="pricingCurrentBadge">Bạn đang dùng: Gói FREE</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="clean-card price-card tilt-3d">
+          <span class="mini-label">Gói Cơ bản</span>
+          <div class="price-big">0đ <span>/ tháng</span></div>
+          <ul>
+            <li>Ghi thu chi đầy đủ (CRUD)</li>
+            <li>Lưu tự động LocalStorage</li>
+            <li>Tìm kiếm, lọc theo tháng/loại</li>
+            <li>Biểu đồ tròn & cột cơ bản</li>
+            <li class="li-lock">Khóa dự báo 30 ngày</li>
+            <li class="li-lock">Khóa xuất Hồ sơ dòng tiền</li>
+          </ul>
+          <button id="chooseFreeBtn" class="btn-outline full-btn">Dùng gói Free</button>
+        </div>
+
+        <div class="clean-card clean-card-cobalt price-card tilt-3d">
+          <span class="mini-label label-white">Khuyên dùng • Gói PRO</span>
+          <div class="price-big">99.000đ <span>/ tháng</span></div>
+          <ul>
+            <li>Tất cả tính năng gói Cơ bản</li>
+            <li>Dự báo & cảnh báo thiếu hụt 30 ngày</li>
+            <li>Theo dõi mốc doanh thu 1 tỷ đồng</li>
+            <li>Xuất Hồ sơ dòng tiền 6–12 tháng</li>
+            <li>Hỗ trợ ưu tiên qua Zalo / Hotline</li>
+          </ul>
+          <button id="openPayModalBtn" class="btn-white full-btn">Đăng ký nâng cấp Pro →</button>
+        </div>
+
+        <div class="clean-card price-card tilt-3d">
+          <span class="mini-label">Tùy chọn triển khai</span>
+          <div class="price-big">300.000đ <span>/ lần</span></div>
+          <ul>
+            <li>Cầm tay chỉ việc tại chợ, cửa hàng</li>
+            <li>Nhập số dư đầu kỳ, công nợ cũ</li>
+            <li>Thiết lập danh mục hàng hóa</li>
+            <li>Đồng hành hỗ trợ 2 tuần đầu</li>
+          </ul>
+        </div>
+      </div>
+      <!-- Công khai thông tin chuyển khoản PRO & Mã QR Zalo -->
+      <div class="public-qr-grid">
+        <div class="qr-showcase-card">
+          <img src="assets/qr-vpbank.jpg" alt="QR VPBank NGO LY HUYNH PHAT" class="qr-thumb-img zoomable-qr" title="Bấm để phóng to mã QR VPBank" />
+          <div>
+            <span class="mini-label">Thanh toán nâng cấp PRO • 99.000đ/tháng</span>
+            <h3 style="margin-bottom:0.35rem;">Chuyển khoản VPBank</h3>
+            <p class="muted" style="font-size:0.84rem;">Chủ TK: <strong>NGO LY HUYNH PHAT</strong><br>STK: <strong>0911142446</strong> (VPBank)</p>
+            <div class="transfer-syntax-box">
+              <code id="pricingSyntaxCode">[Gmail của bạn] - Nâng cấp lên PRO</code>
+              <button type="button" class="btn-outline-sm" id="copyPricingSyntaxBtn">Sao chép</button>
+            </div>
+            <small class="muted">Bắt buộc ghi đúng nội dung trên để Admin duyệt Gmail lên gói PRO.</small>
+          </div>
+        </div>
+
+        <div class="qr-showcase-card">
+          <img src="assets/qr-zalo.jpg" alt="QR Zalo Phát Huỳnh Ngô Lý" class="qr-thumb-img zoomable-qr" title="Bấm để phóng to mã QR Zalo" />
+          <div>
+            <span class="mini-label">Hỗ trợ trực tiếp & Duyệt PRO</span>
+            <h3 style="margin-bottom:0.35rem;">Zalo: Phát Huỳnh Ngô Lý</h3>
+            <p class="muted" style="font-size:0.84rem;">SĐT / Zalo: <strong>0911142446</strong><br>Email: <strong>phatngo.31251570367@st.ueh.edu.vn</strong></p>
+            <p class="muted" style="font-size:0.82rem; margin-top:0.5rem;">Sau khi chuyển khoản, bạn có thể gửi ảnh biên lai qua Zalo để nhận duyệt & mã kích hoạt PRO ngay.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container footer-grid-4">
+    <div>
+      <div class="logo" data-go="home">
+        <span class="logo-mark logo-mark-sm">
+          <svg viewBox="0 0 36 36" fill="none">
+            <path d="M11 11L25 18L11 25" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+            <circle cx="11" cy="11" r="3.2" fill="#fff"/>
+            <circle cx="25" cy="18" r="3.2" fill="#dbeafe"/>
+            <circle cx="11" cy="25" r="3.2" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="logo-text-3d" aria-label="mekongflow"><span class="l3d" style="--i:0">m</span><span class="l3d" style="--i:1">e</span><span class="l3d" style="--i:2">k</span><span class="l3d" style="--i:3">o</span><span class="l3d" style="--i:4">n</span><span class="l3d" style="--i:5">g</span><span class="l3d c-flow" style="--i:6">f</span><span class="l3d c-flow" style="--i:7">l</span><span class="l3d c-flow" style="--i:8">o</span><span class="l3d c-flow" style="--i:9">w</span></span>
+      </div>
+      <p class="muted" style="margin-top:0.65rem;">Nền tảng quản lý dòng tiền thông minh cho hộ kinh doanh tại Đồng bằng sông Cửu Long.</p>
+      <p style="margin-top:0.55rem; font-size:0.86rem;"><strong>Email:</strong> <a href="mailto:phatngo.31251570367@st.ueh.edu.vn" style="color:var(--cobalt); text-decoration:none;">phatngo.31251570367@st.ueh.edu.vn</a></p>
+      <p style="font-size:0.86rem;"><strong>SĐT / Zalo:</strong> <a href="tel:0911142446" style="color:var(--cobalt); text-decoration:none; font-weight:700;">0911142446</a></p>
+    </div>
+    <div>
+      <h4>Nhóm thực hiện</h4>
+      <p>• Ngô Lý Huỳnh Phát</p>
+      <p>• Phạm Chí Trung</p>
+    </div>
+    <div>
+      <h4>Người hướng dẫn</h4>
+      <p>• Bùi Lệ Vi</p>
+    </div>
+    <div>
+      <h4>Kết nối Zalo hỗ trợ</h4>
+      <div class="footer-zalo-box">
+        <img src="assets/qr-zalo.jpg" alt="QR Zalo Phát Huỳnh Ngô Lý" class="zoomable-qr" title="Bấm để phóng to mã QR Zalo" />
+        <div>
+          <strong style="display:block; font-size:0.86rem; color:var(--ink);">Phát Huỳnh Ngô Lý</strong>
+          <small class="muted">Quét mã QR Zalo hoặc gọi 0911142446 để được hỗ trợ & duyệt PRO nhanh.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Modal Thanh toán PRO (VPBank thật + Nội dung Gmail) -->
+<div id="payModal" class="modal hidden">
+  <div class="clean-card modal-box-lg">
+    <div class="card-head">
+      <h3>Nâng cấp MekongFlow PRO (99.000đ/tháng)</h3>
+      <button id="closePayBtn" class="close-x">✕</button>
+    </div>
+    <p class="muted">Quét mã QR VPBank bên dưới và ghi đúng nội dung chuyển khoản để Admin duyệt tài khoản Gmail của bạn lên PRO.</p>
+
+    <img src="assets/qr-vpbank.jpg" alt="QR VPBank NGO LY HUYNH PHAT 0911142446" class="pay-qr-real zoomable-qr" />
+
+    <div class="bank-meta-row">
+      <p><strong>Ngân hàng:</strong> VPBank &nbsp;|&nbsp; <strong>Số tiền:</strong> 99.000đ</p>
+      <p><strong>Chủ tài khoản:</strong> NGO LY HUYNH PHAT</p>
+      <p><strong>Số tài khoản:</strong> 0911142446</p>
+    </div>
+
+    <label style="font-size:0.78rem; font-weight:700; color:var(--muted); display:block;">NỘI DUNG CHUYỂN KHOẢN BẮT BUỘC:</label>
+    <div class="transfer-syntax-box">
+      <code id="modalTransferSyntax">email@gmail.com - Nâng cấp lên PRO</code>
+      <button type="button" class="btn-outline-sm" id="copyModalSyntaxBtn">Sao chép</button>
+    </div>
+
+    <label style="font-size:0.78rem; font-weight:700; color:var(--muted); display:block; margin-top:0.55rem;">TẢI LÊN ẢNH HÓA ĐƠN CHUYỂN KHOẢN:</label>
+    <div id="receiptDropZone" class="receipt-upload-box" role="button" tabindex="0" aria-label="Tải ảnh hóa đơn chuyển khoản">
+      <input type="file" id="receiptFileInput" accept="image/*" class="hidden" />
+      <p>📷 Bấm để chọn hoặc kéo thả ảnh hóa đơn chuyển khoản</p>
+      <small>Hỗ trợ ảnh chụp màn hình ngân hàng (JPG, PNG, WebP)</small>
+      <div id="receiptPreviewWrap" class="receipt-preview-wrap hidden">
+        <img id="receiptPreviewImg" src="" alt="Hóa đơn chuyển khoản" />
+        <div class="receipt-preview-meta">
+          <strong id="receiptFileName">hoa-don.jpg</strong>
+          <small>Bấm vào ảnh để phóng to</small>
+        </div>
+        <button type="button" id="removeReceiptBtn" class="act-btn act-del">Xóa</button>
+      </div>
+    </div>
+
+    <button id="confirmPayBtn" class="btn-cobalt full-btn" style="margin-top:0.35rem;">Tôi đã chuyển khoản – Gửi yêu cầu duyệt PRO</button>
+    <p id="payPendingNote" class="muted hidden" style="margin-top:0.6rem; color:#b45309; font-weight:600; text-align:center;"></p>
+
+    <hr class="divider">
+    <p style="font-size:0.84rem; font-weight:700; color:var(--ink);">Đã được Admin duyệt & nhận mã kích hoạt PRO?</p>
+    <div class="code-activate-row">
+      <input type="text" id="proCodeInput" placeholder="Dán mã kích hoạt (VD: MFPRO-XXXX-XXXX)" />
+      <button type="button" class="btn-outline" id="applyProCodeBtn">Kích hoạt</button>
+    </div>
+    <p class="muted" style="font-size:0.78rem; margin-top:0.55rem;">Cần hỗ trợ nhanh? Nhắn Zalo <strong>0911142446</strong> (Phát Huỳnh Ngô Lý).</p>
+  </div>
+</div>
+
+<!-- Modal Đăng ký / Đăng nhập bằng Gmail -->
+<div id="authModal" class="modal hidden">
+  <div class="clean-card modal-box">
+    <div class="card-head">
+      <h3>Tài khoản MekongFlow</h3>
+      <button id="closeAuthBtn" class="close-x">✕</button>
+    </div>
+    <div id="authLoggedOutView">
+      <p class="muted" style="margin-bottom:0.9rem;">Chọn tài khoản <strong>Google / Gmail</strong> của bạn để đăng nhập nhanh và lưu hồ sơ.</p>
+      <button type="button" id="googleSignInBtn" class="btn-google-oauth">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Tiếp tục với Google</span>
+      </button>
+      <div class="auth-or-divider">hoặc nhập Gmail thủ công</div>
+      <form id="authForm" style="display:flex; flex-direction:column; gap:0.75rem;">
+        <div class="field">
+          <label>Địa chỉ Gmail của bạn</label>
+          <input type="email" id="authEmailInput" placeholder="tenban@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>Tên hiển thị / Tên cửa hàng (tùy chọn)</label>
+          <input type="text" id="authNameInput" placeholder="VD: Tạp hóa Ba Tý" />
+        </div>
+        <button type="submit" class="btn-cobalt full-btn">Đăng nhập / Đăng ký bằng Gmail →</button>
+      </form>
+    </div>
+    <div id="authLoggedInView" class="hidden">
+      <div class="bank-meta-row">
+        <p><strong>Email:</strong> <span id="profileEmailText"></span></p>
+        <p><strong>Cửa hàng:</strong> <span id="profileNameText"></span></p>
+        <p><strong>Trạng thái gói:</strong> <span id="profilePlanText" style="font-weight:700; color:var(--cobalt);"></span></p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:0.55rem;">
+        <button type="button" class="btn-cobalt full-btn" id="profileUpgradeBtn">Nâng cấp / Nhập mã PRO →</button>
+        <button type="button" class="admin-nav-btn full-btn hidden" id="profileAdminBtn">🛡️ Mở bảng Admin duyệt PRO</button>
+        <button type="button" class="btn-outline full-btn" id="logoutBtn">Đăng xuất</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Admin Duyệt PRO (chỉ dành cho ngolyhuynhphat1909a@gmail.com & phatngo.nckh@gmail.com) -->
+<div id="adminModal" class="modal hidden">
+  <div class="clean-card modal-box-lg">
+    <div class="card-head">
+      <h3>🛡️ Quản trị duyệt Gmail lên PRO</h3>
+      <button id="closeAdminBtn" class="close-x">✕</button>
+    </div>
+    <p class="muted" style="font-size:0.84rem;">Quyền Admin: <strong>ngolyhuynhphat1909a@gmail.com</strong> & <strong>phatngo.nckh@gmail.com</strong>.</p>
+
+    <div class="bank-meta-row" style="margin-top:0.85rem;">
+      <p style="font-weight:700; margin-bottom:0.45rem;">Duyệt nhanh & Tạo mã kích hoạt PRO cho Gmail khách:</p>
+      <div class="code-activate-row">
+        <input type="email" id="adminApproveEmailInput" placeholder="Nhập Gmail khách đã chuyển khoản..." />
+        <button type="button" class="btn-cobalt" id="adminApproveDirectBtn">Duyệt & Tạo mã</button>
+      </div>
+      <div id="adminGeneratedCodeBox" class="transfer-syntax-box hidden" style="margin-top:0.65rem; margin-bottom:0;">
+        <code id="adminGeneratedCodeText"></code>
+        <button type="button" class="btn-outline-sm" id="copyAdminCodeBtn">Sao chép mã</button>
+      </div>
+      <small class="muted" style="display:block; margin-top:0.4rem;">Gửi mã này qua Zalo/Email cho khách để họ kích hoạt PRO trên bất kỳ máy nào.</small>
+    </div>
+
+    <h4 style="margin-top:0.85rem; font-size:0.9rem;">Danh sách yêu cầu & tài khoản trên thiết bị</h4>
+    <ul id="adminReqList" class="admin-req-list"></ul>
+    <p id="adminEmptyMsg" class="muted hidden" style="text-align:center; padding:0.75rem 0;">Chưa có yêu cầu duyệt PRO nào.</p>
+  </div>
+</div>
+
+<!-- Modal phóng to QR -->
+<div id="qrZoomModal" class="modal hidden">
+  <div class="clean-card modal-box" style="text-align:center;">
+    <div class="card-head">
+      <h3 id="qrZoomTitle">Quét mã QR</h3>
+      <button id="closeQrZoomBtn" class="close-x">✕</button>
+    </div>
+    <img id="qrZoomImg" src="" alt="QR Zoom" style="width:100%; max-width:340px; border-radius:16px; margin-top:0.5rem;" />
+  </div>
+</div>
+
+<!-- Modal xác nhận xóa -->
+<div id="deleteModal" class="modal hidden">
+  <div class="clean-card modal-box">
+    <h3>Xác nhận xóa khoản mục?</h3>
+    <p class="muted" style="margin:0.5rem 0 1.25rem;">Dữ liệu sau khi xóa sẽ tự động cập nhật trên mọi trang và biểu đồ.</p>
+    <div style="display:flex; gap:0.65rem; justify-content:flex-end;">
+      <button id="cancelDeleteBtn" class="btn-outline">Hủy</button>
+      <button id="confirmDeleteBtn" class="btn-danger">Xóa ngay</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const STORAGE_KEY = "mekongflow_halvo_complete_v1";
+const defaultData = [
+  { id: 1, date: "2026-12-24", desc: "Bán gạo và tạp hóa sáng", type: "thu", cat: "Bán hàng", amount: 1850000 },
+  { id: 2, date: "2026-12-24", desc: "Nhập nước ngọt thùng", type: "chi", cat: "Nhập hàng", amount: 950000 },
+  { id: 3, date: "2026-12-25", desc: "Doanh thu bán lẻ cả ngày", type: "thu", cat: "Bán hàng", amount: 2400000 },
+  { id: 4, date: "2026-12-25", desc: "Thanh toán tiền điện cửa hàng", type: "chi", cat: "Điện nước", amount: 420000 }
+];
+
+let danhSach = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const today = () => new Date().toLocaleDateString("en-CA");
+const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(danhSach));
+let isPro = false;
+let deleteTargetId = null;
+let pieChart = null, barChart = null, forecastChart = null;
+
+const formatVND = (n) => Number(n).toLocaleString("vi-VN") + "đ";
+document.getElementById("txDate").value = today();
+
+// Điều hướng đa trang (SPA)
+function goToPage(pageName) {
+  if (!document.getElementById("page-" + pageName)) pageName = "home";
+  if (location.hash !== "#" + pageName) history.pushState(null, "", "#" + pageName);
+  document.querySelectorAll(".page-view").forEach((s) => s.classList.remove("active"));
+  document.getElementById("page-" + pageName).classList.add("active");
+  document.querySelectorAll(".nav-tab").forEach((b) => {
+    b.classList.toggle("active", b.dataset.page === pageName);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  renderAll();
+  if (pageName === "forecast") renderForecastChart();
+}
+
+document.querySelectorAll(".nav-tab").forEach((btn) => {
+  btn.addEventListener("click", () => goToPage(btn.dataset.page));
+});
+document.querySelectorAll("[data-go]").forEach((el) => {
+  el.addEventListener("click", () => goToPage(el.dataset.go));
+});
+
+// Bảo vệ nếu không có nút modeToggle
+const _modeBtn = document.getElementById("modeToggle");
+if (_modeBtn) {
+  _modeBtn.addEventListener("click", (e) => {
+    const isSimple = document.body.classList.toggle("simple-mode");
+    e.currentTarget.innerHTML = `Cỡ chữ: <strong>${isSimple ? "Đơn giản" : "Nhanh"}</strong>`;
+  });
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => t.classList.add("hidden"), 2500);
+}
+
+// FREE / PRO
+function setPlan(pro) {
+  isPro = pro;
+  localStorage.setItem("mf_pro", pro ? "1" : "");
+  const _pt = document.getElementById("headerPlanText"); if (_pt) _pt.textContent = pro ? "PRO ACTIVE ★" : "FREE TRIAL";
+  document.getElementById("proLockWrap").classList.toggle("unlocked", pro);
+  document.getElementById("forecastStatusBadge").textContent = pro ? "✓ Đã mở khóa (Gói Pro)" : "🔒 Đang khóa (Cần gói Pro)";
+  document.getElementById("pricingCurrentBadge").textContent = pro ? "Bạn đang dùng: Gói PRO" : "Bạn đang dùng: Gói FREE";
+  document.getElementById("ovCtaBtn").textContent = pro
+    ? "Xem Dự báo 30 ngày & Xuất hồ sơ →"
+    : "Nâng cấp Pro để mở Dự báo 30 ngày →";
+  renderForecastChart();
+}
+
+document.getElementById("chooseFreeBtn").addEventListener("click", () => {
+  setPlan(false);
+  showToast("Đã chuyển về gói FREE");
+});
+
+const payModal = document.getElementById("payModal");
+// openPayModalBtn được xử lý trong hệ thống Auth & Admin Approval V4 bên dưới
+document.getElementById("closePayBtn").addEventListener("click", () => payModal.classList.add("hidden"));
+// confirmPayBtn được xử lý trong hệ thống Auth & Admin Approval V4 bên dưới
+
+document.getElementById("exportProfileBtn").addEventListener("click", () => {
+  const m = {};
+  danhSach.forEach((i) => { const k = i.date.slice(0, 7); m[k] = m[k] || { thu: 0, chi: 0 }; m[k][i.type] += i.amount; });
+  const rows = Object.keys(m).sort().slice(-12).map((k) => `<tr><td>${esc(k)}</td><td>${formatVND(m[k].thu)}</td><td>${formatVND(m[k].chi)}</td><td>${formatVND(m[k].thu - m[k].chi)}</td></tr>`).join("");
+  const w = window.open("", "_blank");
+  if (!w) return showToast("Hãy cho phép cửa sổ bật lên để xuất hồ sơ");
+  w.document.write(`<meta charset="utf-8"><title>Hồ sơ dòng tiền</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px;text-align:right}</style><h2>Hồ sơ dòng tiền MekongFlow</h2><p>Lập ngày ${today()}. Số liệu do chủ hộ tự ghi.</p><table><tr><th>Tháng</th><th>Thu</th><th>Chi</th><th>Chênh lệch</th></tr>${rows}</table>`);
+  w.document.close();
+  w.print();
+});
+
+// CRUD Sổ thu / chi
+const form = document.getElementById("form-chi-tieu");
+const editIdInput = document.getElementById("editId");
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const date = document.getElementById("txDate").value;
+  const desc = document.getElementById("txDesc").value.trim();
+  const type = document.getElementById("txType").value;
+  const cat = document.getElementById("txCat").value;
+  const amount = Number(document.getElementById("txAmount").value);
+  if (!desc || amount <= 0) return showToast("Vui lòng nhập mô tả và số tiền hợp lệ!");
+
+  const editId = editIdInput.value;
+  if (editId) {
+    const idx = danhSach.findIndex((i) => i.id == editId);
+    if (idx !== -1) danhSach[idx] = { id: Number(editId), date, desc, type, cat, amount };
+    showToast("✓ Đã cập nhật khoản mục!");
+  } else {
+    danhSach.push({ id: Date.now(), date, desc, type, cat, amount });
+    showToast("✓ Đã thêm khoản thu/chi mới!");
+  }
+  resetForm();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(danhSach));
+  renderAll();
+});
+
+function resetForm() {
+  editIdInput.value = "";
+  form.reset();
+  document.getElementById("txDate").value = today();
+  document.getElementById("formHeading").textContent = "Thêm khoản thu / chi mới";
+  document.getElementById("submitBtn").textContent = "Thêm +";
+  document.getElementById("cancelEditBtn").classList.add("hidden");
+}
+document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+window.editItem = (id) => {
+  const item = danhSach.find((i) => i.id === id);
+  if (!item) return;
+  editIdInput.value = item.id;
+  document.getElementById("txDate").value = item.date;
+  document.getElementById("txDesc").value = item.desc;
+  document.getElementById("txType").value = item.type;
+  document.getElementById("txCat").value = item.cat;
+  document.getElementById("txAmount").value = item.amount;
+  document.getElementById("formHeading").textContent = "Chỉnh sửa khoản thu / chi";
+  document.getElementById("submitBtn").textContent = "Lưu lại";
+  document.getElementById("cancelEditBtn").classList.remove("hidden");
+};
+
+const deleteModal = document.getElementById("deleteModal");
+window.askDelete = (id) => { deleteTargetId = id; deleteModal.classList.remove("hidden"); };
+document.getElementById("cancelDeleteBtn").addEventListener("click", () => deleteModal.classList.add("hidden"));
+document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+  if (deleteTargetId !== null) {
+    danhSach = danhSach.filter((i) => i.id !== deleteTargetId);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(danhSach));
+    renderAll();
+    showToast("✓ Đã xóa khoản mục!");
+  }
+  deleteTargetId = null;
+  deleteModal.classList.add("hidden");
+});
+
+const searchInput = document.getElementById("searchInput");
+const filterType = document.getElementById("filterType");
+const filterMonth = document.getElementById("filterMonth");
+[searchInput, filterType, filterMonth].forEach((el) => el.addEventListener("input", renderAll));
+document.getElementById("clearFilterBtn").addEventListener("click", () => {
+  searchInput.value = ""; filterType.value = "all"; filterMonth.value = ""; renderAll();
+});
+
+// Render toàn bộ trang
+function renderAll() {
+  let totalIn = 0, totalOut = 0;
+  danhSach.forEach((i) => (i.type === "thu" ? (totalIn += i.amount) : (totalOut += i.amount)));
+  const balance = totalIn - totalOut;
+  const balText = (balance >= 0 ? "+" : "") + formatVND(balance);
+
+  document.getElementById("floatBalanceText").textContent = balText;
+  document.getElementById("homePhoneBalance").textContent = balText;
+  document.getElementById("ovTotalIn").textContent = formatVND(totalIn);
+  document.getElementById("ovTotalOut").textContent = formatVND(totalOut);
+  document.getElementById("ovBalance").textContent = balText;
+  const _wBal = document.getElementById("walletLiveBalance");
+  if (_wBal) _wBal.textContent = balText;
+  const _sMargin = document.getElementById("statsMarginText");
+  if (_sMargin) _sMargin.textContent = totalIn > 0 ? ((balance / totalIn) * 100).toFixed(1) + "%" : "0%";
+  const _sCount = document.getElementById("statsCountText");
+  if (_sCount) _sCount.textContent = danhSach.length + " khoản mục";
+
+  const taxPct = Math.min(100, Math.round(((Number(localStorage.getItem("mf_prior") || 0) + danhSach.filter((i) => i.type === "thu" && i.date.startsWith(today().slice(0, 4))).reduce((a, i) => a + i.amount, 0)) / 1000000000) * 100));
+  document.getElementById("homePhoneTax").textContent = taxPct + "%";
+  document.getElementById("homePhoneBar").style.width = taxPct + "%";
+  document.getElementById("ovTaxText").textContent = taxPct + "%";
+  document.getElementById("ovTaxBar").style.width = taxPct + "%";
+
+  const recent = document.getElementById("recentList");
+  recent.innerHTML = "";
+  danhSach.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).forEach((i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${esc(i.desc)} <small class="muted">(${i.date})</small></span><strong class="${i.type === "thu" ? "text-cobalt" : "text-rose"}">${i.type === "thu" ? "+" : "-"}${formatVND(i.amount)}</strong>`;
+    recent.appendChild(li);
+  });
+
+  const kw = searchInput.value.trim().toLowerCase();
+  const typeF = filterType.value;
+  const monthF = filterMonth.value;
+  const filtered = danhSach.filter((i) =>
+    (i.desc.toLowerCase().includes(kw) || i.cat.toLowerCase().includes(kw)) &&
+    (typeF === "all" || i.type === typeF) &&
+    (!monthF || i.date.startsWith(monthF))
+  ).sort((a, b) => b.date.localeCompare(a.date));
+
+  const tbody = document.getElementById("txTableBody");
+  tbody.innerHTML = "";
+  document.getElementById("emptyState").classList.toggle("hidden", filtered.length > 0);
+  filtered.forEach((i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i.date}</td><td>${esc(i.desc)}</td>
+      <td><span class="cat-tag">${esc(i.cat)}</span></td>
+      <td><span class="type-badge ${i.type === "thu" ? "type-thu" : "type-chi"}">${i.type === "thu" ? "Thu" : "Chi"}</span></td>
+      <td class="text-right ${i.type === "thu" ? "text-cobalt" : "text-rose"}"><strong>${i.type === "thu" ? "+" : "-"}${formatVND(i.amount)}</strong></td>
+      <td class="text-center">
+        <button class="act-btn" onclick="editItem(${i.id})">Sửa</button>
+        <button class="act-btn act-del" onclick="askDelete(${i.id})">Xóa</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  const catMap = {};
+  danhSach.forEach((i) => { catMap[i.cat] = (catMap[i.cat] || 0) + i.amount; });
+  const catBox = document.getElementById("categoryBreakdown");
+  catBox.innerHTML = "";
+  const _sCat = document.getElementById("statsCatCountText");
+  if (_sCat) _sCat.textContent = Object.keys(catMap).length + " danh mục";
+  Object.keys(catMap).forEach((k) => {
+    catBox.innerHTML += `<div class="cat-item"><span>${esc(k)}</span><strong>${formatVND(catMap[k])}</strong></div>`;
+  });
+
+  renderCharts(totalIn, totalOut);
+}
+
+function renderCharts(totalIn, totalOut) {
+  if (typeof Chart === "undefined") return;
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(document.getElementById("pieChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Tổng Thu", "Tổng Chi"],
+      datasets: [{ data: [totalIn, totalOut], backgroundColor: ["#1e45d6", "#f43f5e"], borderWidth: 0 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+
+  const byDate = {};
+  danhSach.forEach((i) => { if (!byDate[i.date]) byDate[i.date] = { thu: 0, chi: 0 }; byDate[i.date][i.type] += i.amount; });
+  const dates = Object.keys(byDate).sort();
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+      labels: dates,
+      datasets: [
+        { label: "Thu", data: dates.map((d) => byDate[d].thu), backgroundColor: "#1e45d6", borderRadius: 6 },
+        { label: "Chi", data: dates.map((d) => byDate[d].chi), backgroundColor: "#f43f5e", borderRadius: 6 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+}
+
+function forecast() {
+  const bal = danhSach.reduce((a, i) => a + (i.type === "thu" ? i.amount : -i.amount), 0);
+  const from = new Date(Date.now() - 30 * 864e5).toLocaleDateString("en-CA");
+  const recent = danhSach.filter((i) => i.date >= from && i.date <= today());
+  const first = recent.map((i) => i.date).sort()[0];
+  const days = first ? Math.round((new Date(today()) - new Date(first)) / 864e5) + 1 : 0;
+  const net = recent.reduce((a, i) => a + (i.type === "thu" ? i.amount : -i.amount), 0) / Math.max(7, days);
+  return { days, net, weeks: [1, 2, 3, 4].map((w) => bal + net * 7 * w) };
+}
+
+function renderForecastChart() {
+  const f = forecast(), neg = f.weeks.findIndex((v) => v < 0);
+  document.getElementById("fcAlert").textContent = f.days < 7
+    ? "Mới có " + f.days + " ngày dữ liệu. Hãy ghi ít nhất 7 ngày để ước tính đáng tin hơn."
+    : neg >= 0 ? "Tuần " + (neg + 1) + " có thể thiếu khoảng " + formatVND(Math.round(-f.weeks[neg]))
+    : "Theo nhịp thu chi hiện tại, 4 tuần tới chưa thấy thiếu tiền.";
+  document.getElementById("fcTip").textContent = "Cách tính: trung bình thu trừ chi mỗi ngày trong 30 ngày qua (" + formatVND(Math.round(f.net)) + "/ngày), kéo dài thêm 4 tuần. Chưa tính mùa vụ.";
+  if (typeof Chart === "undefined") return;
+  if (forecastChart) forecastChart.destroy();
+  forecastChart = new Chart(document.getElementById("forecastChart"), {
+    type: "line",
+    data: {
+      labels: ["Tuần 1", "Tuần 2", "Tuần 3", "Tuần 4"],
+      datasets: [{
+        label: "Số dư dự kiến (triệu đồng)",
+        data: f.weeks.map((v) => +(v / 1e6).toFixed(2)),
+        borderColor: "#1e45d6",
+        backgroundColor: "rgba(30, 69, 214, 0.12)",
+        fill: true, tension: 0.35, pointRadius: 5, pointBackgroundColor: "#1e45d6"
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+}
+
+// Sao lưu và nhập dữ liệu
+const $ = (id) => document.getElementById(id);
+$("csvOut").onclick = () => {
+  const q = (v) => { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+  const text = "\ufeffNgày,Mô tả,Loại,Danh mục,Số tiền\n" + danhSach.map((i) => [i.date, i.desc, i.type, i.cat, i.amount].map(q).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = "so-thu-chi-" + today() + ".csv";
+  a.click();
+};
+$("csvIn").onclick = () => $("csvFile").click();
+$("csvFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const add = (await file.text()).split(/\r?\n/).slice(1).map((line, n) => {
+    const c = [...line.matchAll(/"((?:[^"]|"")*)"(?:,|$)/g)].map((x) => x[1].replace(/""/g, '"'));
+    return { id: Date.now() + n, date: c[0], desc: c[1], type: c[2], cat: c[3], amount: Number(c[4]) };
+  }).filter((i) => /^\d{4}-\d\d-\d\d$/.test(i.date) && ["thu", "chi"].includes(i.type) && i.amount > 0)
+    .filter((i) => !danhSach.some((o) => o.date === i.date && o.desc === i.desc && o.type === i.type && o.amount === i.amount));
+  danhSach.push(...add); save(); renderAll(); renderForecastChart();
+  showToast("Đã nhập " + add.length + " khoản");
+  e.target.value = "";
+};
+$("priorBtn").onclick = () => {
+  const v = prompt("Doanh thu năm nay trước khi dùng app (đồng):", localStorage.getItem("mf_prior") || "0");
+  if (v === null) return;
+  localStorage.setItem("mf_prior", Number(v.replace(/\D/g, "")));
+  renderAll();
+};
+$("wipeBtn").onclick = () => {
+  if (!confirm("Xóa toàn bộ sổ? Nên tải CSV để sao lưu trước.")) return;
+  danhSach = []; save(); renderAll(); renderForecastChart();
+};
+window.addEventListener("popstate", () => goToPage(location.hash.slice(1) || "home"));
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+
+setPlan(localStorage.getItem("mf_pro") === "1");
+if (!location.hash) history.replaceState(null, "", "#home");
+goToPage(location.hash.slice(1));
+</script>
+
+<script>
+/* =========================================================
+   MEKONGFLOW 3D INTERACTION ENGINE V2
+   (HAND TOUCHING 3D ORBS + 60FPS PARALLAX & TILT)
+   ========================================================= */
+(() => {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) return;
+
+  const hero = document.querySelector(".hero-editorial");
+  const handRig = document.getElementById("hand3dRig");
+  const orbs = Array.from(document.querySelectorAll(".touch-orb"));
+  const beams = Array.from(document.querySelectorAll(".circuit-path"));
+
+  if (hero && handRig && orbs.length) {
+    let targetRX = 0, targetRY = 0, currRX = 0, currRY = 0;
+    let targetTX = 0, targetTY = 0, currTX = 0, currTY = 0;
+    let manualHover = false;
+    let activeOrb = null;
+    let autoIndex = 0;
+    let autoTimer = null;
+
+    const activateOrb = (orb) => {
+      activeOrb = orb;
+      orbs.forEach((o) => o.classList.toggle("touched", o === orb));
+      beams.forEach((b) => b.classList.toggle("active", orb && b.id === orb.dataset.beam));
+
+      if (orb) {
+        handRig.classList.add("is-touching");
+        targetTX = parseFloat(orb.dataset.reachX || "0");
+        targetTY = parseFloat(orb.dataset.reachY || "0");
+        targetRY = parseFloat(orb.dataset.rotY || "0");
+        targetRX = parseFloat(orb.dataset.rotX || "0");
+      } else {
+        handRig.classList.remove("is-touching");
+        targetTX = 0; targetTY = 0;
+        targetRX = 0; targetRY = 0;
+      }
+    };
+
+    const startAutoTouch = () => {
+      clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (manualHover) return;
+        activateOrb(orbs[autoIndex % orbs.length]);
+        autoIndex++;
+      }, 2500);
+    };
+
+    orbs.forEach((orb) => {
+      orb.addEventListener("mouseenter", () => {
+        manualHover = true;
+        activateOrb(orb);
+      });
+      orb.addEventListener("mouseleave", () => {
+        manualHover = false;
+        activateOrb(null);
+      });
+    });
+
+    hero.addEventListener("mousemove", (e) => {
+      if (manualHover) return;
+      const rect = hero.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      targetRY = nx * 24;
+      targetRX = -ny * 18;
+      targetTX = nx * 14;
+      targetTY = ny * 10;
+    });
+
+    hero.addEventListener("mouseleave", () => {
+      if (!manualHover) {
+        targetTX = 0; targetTY = 0;
+        targetRX = 0; targetRY = 0;
+      }
+    });
+
+    // Khởi động nhịp chạm tự động ngay khi vào trang
+    setTimeout(() => { if (!manualHover) activateOrb(orbs[0]); autoIndex = 1; }, 600);
+    startAutoTouch();
+
+    const animateHero = () => {
+      currRX += (targetRX - currRX) * 0.09;
+      currRY += (targetRY - currRY) * 0.09;
+      currTX += (targetTX - currTX) * 0.09;
+      currTY += (targetTY - currTY) * 0.09;
+
+      handRig.style.transform = `translate3d(${currTX.toFixed(1)}px, ${currTY.toFixed(1)}px, 0) rotateX(${currRX.toFixed(2)}deg) rotateY(${currRY.toFixed(2)}deg)`;
+      requestAnimationFrame(animateHero);
+    };
+    requestAnimationFrame(animateHero);
+  }
+
+  // Hiệu ứng 3D Tilt + Spotlight phản chiếu cho các thẻ (.tilt-3d)
+  document.querySelectorAll(".tilt-3d").forEach((card) => {
+    card.addEventListener("mousemove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rx = (0.5 - py) * 10;
+      const ry = (px - 0.5) * 10;
+      card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+      card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+      card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-4px)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  });
+})();
+</script>
+
+
+<script>
+/* =========================================================
+   MEKONGFLOW 3D SUBPAGES & OPENING WALLET CONTROLLER V3
+   ========================================================= */
+(() => {
+  // 1. Điều khiển Ví 3D Mở/Đóng & Xoay thẻ VISA
+  const walletStage = document.getElementById("wallet3dStage");
+  const walletRig = document.getElementById("walletSceneRig");
+  const toggleWalletBtn = document.getElementById("toggleWalletBtn");
+  const toggleSpinBtn = document.getElementById("toggleSpinBtn");
+  const walletBodyClick = document.getElementById("walletBodyClick");
+
+  const toggleWalletOpen = () => {
+    if (!walletStage) return;
+    const opened = walletStage.classList.toggle("is-open");
+    if (toggleWalletBtn) {
+      toggleWalletBtn.textContent = opened ? "Đóng nắp ví 3D" : "Mở ví & Xoay thẻ VISA →";
+    }
+  };
+
+  if (toggleWalletBtn) toggleWalletBtn.addEventListener("click", toggleWalletOpen);
+  if (walletBodyClick) walletBodyClick.addEventListener("click", toggleWalletOpen);
+
+  if (toggleSpinBtn && walletStage) {
+    toggleSpinBtn.addEventListener("click", () => {
+      const fast = walletStage.classList.toggle("fast-spin");
+      toggleSpinBtn.textContent = fast ? "Xoay nhịp êm dịu" : "Tăng tốc xoay VISA ⚡";
+    });
+  }
+
+  // Nghiêng không gian Ví 3D theo con trỏ chuột (60fps)
+  if (walletStage && walletRig && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let tRX = 0, tRY = 0, cRX = 0, cRY = 0;
+    walletStage.addEventListener("mousemove", (e) => {
+      const r = walletStage.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      tRY = nx * 24;
+      tRX = -ny * 18;
+    });
+    walletStage.addEventListener("mouseleave", () => { tRX = 0; tRY = 0; });
+    const tickWallet = () => {
+      cRX += (tRX - cRX) * 0.08;
+      cRY += (tRY - cRY) * 0.08;
+      walletRig.style.transform = `rotateX(${cRX.toFixed(2)}deg) rotateY(${cRY.toFixed(2)}deg)`;
+      requestAnimationFrame(tickWallet);
+    };
+    requestAnimationFrame(tickWallet);
+  }
+
+  // 2. Nút 3D lọc nhanh trên trang Sổ thu/chi
+  document.querySelectorAll("[data-quick-filter]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.quickFilter;
+      const ft = document.getElementById("filterType");
+      const si = document.getElementById("searchInput");
+      if (mode === "search" && si) {
+        si.focus();
+        si.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (ft) {
+        ft.value = mode;
+        ft.dispatchEvent(new Event("input"));
+        if (typeof showToast === "function") {
+          showToast(mode === "all" ? "Hiển thị tất cả khoản Thu & Chi" : mode === "thu" ? "Đang lọc: Chỉ khoản Thu" : "Đang lọc: Chỉ khoản Chi");
+        }
+      }
+    });
+  });
+})();
+</script>
+
+
+<script>
+/* =========================================================
+   MEKONGFLOW GMAIL AUTH, PRO PAYMENT & ADMIN APPROVAL V4
+   ========================================================= */
+(() => {
+  const ADMIN_EMAILS = [
+    "ngolyhuynhphat1909a@gmail.com",
+    "phatngo.nckh@gmail.com"
+  ];
+  // Dán Google OAuth Client ID của bạn vào đây để mở bảng chọn tài khoản Gmail thật:
+  const GOOGLE_CLIENT_ID = "83240406319-ul97opjlkmkvnk9ameinh5kjaukb3trt.apps.googleusercontent.com";
+  const USER_KEY = "mf_current_user_v4";
+  const REQ_KEY = "mf_pro_requests_v4";
+  const APPROVED_KEY = "mf_pro_approved_v4";
+
+  const normEmail = (e) => String(e || "").trim().toLowerCase();
+  const isAdmin = (email) => ADMIN_EMAILS.includes(normEmail(email));
+
+  // Tạo mã kích hoạt PRO duy nhất gắn liền với từng Gmail (hoạt động xuyên thiết bị trên Netlify static)
+  const makeProCode = (email) => {
+    const clean = normEmail(email) + "::MEKONGFLOW_PRO_2026_PHAT";
+    let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+    for (let i = 0; i < clean.length; i++) {
+      const c = clean.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i * 7), 0x85ebca6b) >>> 0;
+    }
+    const p1 = h1.toString(36).toUpperCase().padStart(4, "0").slice(0, 4);
+    const p2 = h2.toString(36).toUpperCase().padStart(4, "0").slice(0, 4);
+    return `MFPRO-${p1}-${p2}`;
+  };
+
+  const getUser = () => {
+    try { return JSON.parse(localStorage.getItem(USER_KEY) || "null"); } catch { return null; }
+  };
+  const setUser = (u) => {
+    if (u) localStorage.setItem(USER_KEY, JSON.stringify(u));
+    else localStorage.removeItem(USER_KEY);
+  };
+  const getReqs = () => {
+    try { return JSON.parse(localStorage.getItem(REQ_KEY) || "[]"); } catch { return []; }
+  };
+  const saveReqs = (arr) => localStorage.setItem(REQ_KEY, JSON.stringify(arr));
+  const getApproved = () => {
+    try { return JSON.parse(localStorage.getItem(APPROVED_KEY) || "[]"); } catch { return []; }
+  };
+  const saveApproved = (arr) => localStorage.setItem(APPROVED_KEY, JSON.stringify([...new Set(arr.map(normEmail))]));
+
+  const hasProAccess = (email) => {
+    const e = normEmail(email);
+    if (!e) return false;
+    return isAdmin(e) || getApproved().includes(e);
+  };
+
+  const copyText = async (txt, msg = "Đã sao chép!") => {
+    try {
+      await navigator.clipboard.writeText(txt);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    if (typeof showToast === "function") showToast("✓ " + msg);
+  };
+
+  const authModal = document.getElementById("authModal");
+  const adminModal = document.getElementById("adminModal");
+  const payModal = document.getElementById("payModal");
+  const qrZoomModal = document.getElementById("qrZoomModal");
+
+  const syncAuthUI = () => {
+    const user = getUser();
+    const label = document.getElementById("authHeaderLabel");
+    const badge = document.getElementById("authHeaderBadge");
+    const adminBtn = document.getElementById("adminHeaderBtn");
+    const pricingSyntax = document.getElementById("pricingSyntaxCode");
+    const modalSyntax = document.getElementById("modalTransferSyntax");
+
+    if (user && user.email) {
+      const e = normEmail(user.email);
+      const admin = isAdmin(e);
+      const pro = hasProAccess(e);
+      const shortName = e.split("@")[0].slice(0, 14);
+
+      if (label) label.textContent = shortName;
+      if (badge) {
+        badge.classList.remove("hidden", "is-pro", "is-admin");
+        if (admin) { badge.textContent = "ADMIN"; badge.classList.add("is-admin"); }
+        else if (pro) { badge.textContent = "PRO"; badge.classList.add("is-pro"); }
+        else { badge.textContent = "FREE"; }
+      }
+      if (adminBtn) adminBtn.classList.toggle("hidden", !admin);
+
+      const syntax = `${e} - Nâng cấp lên PRO`;
+      if (pricingSyntax) pricingSyntax.textContent = syntax;
+      if (modalSyntax) modalSyntax.textContent = syntax;
+
+      // Cập nhật quyền PRO thực tế trên toàn web
+      if (typeof setPlan === "function") setPlan(pro);
+
+      // Cập nhật nội dung modal tài khoản
+      document.getElementById("authLoggedOutView")?.classList.add("hidden");
+      document.getElementById("authLoggedInView")?.classList.remove("hidden");
+      const pe = document.getElementById("profileEmailText");
+      const pn = document.getElementById("profileNameText");
+      const pp = document.getElementById("profilePlanText");
+      if (pe) pe.textContent = e;
+      if (pn) pn.textContent = user.name || "Hộ kinh doanh MekongFlow";
+      if (pp) pp.textContent = admin ? "ADMIN (Toàn quyền PRO)" : pro ? "Gói PRO (Đã duyệt)" : "Gói FREE";
+      document.getElementById("profileAdminBtn")?.classList.toggle("hidden", !admin);
+
+      // Kiểm tra trạng thái đang chờ duyệt
+      const pending = getReqs().find((r) => normEmail(r.email) === e && r.status === "pending");
+      const noteEl = document.getElementById("payPendingNote");
+      if (noteEl) {
+        if (pending && !pro) {
+          noteEl.textContent = "⏳ Yêu cầu của " + e + " đang chờ Admin duyệt. Bạn có thể gửi ảnh chuyển khoản qua Zalo 0911142446 để nhận mã kích hoạt ngay.";
+          noteEl.classList.remove("hidden");
+        } else {
+          noteEl.classList.add("hidden");
+        }
+      }
+    } else {
+      if (label) label.textContent = "Đăng nhập";
+      if (badge) badge.classList.add("hidden");
+      if (adminBtn) adminBtn.classList.add("hidden");
+      if (pricingSyntax) pricingSyntax.textContent = "[Gmail của bạn] - Nâng cấp lên PRO";
+      if (modalSyntax) modalSyntax.textContent = "[Gmail của bạn] - Nâng cấp lên PRO";
+      if (typeof setPlan === "function") setPlan(false);
+      document.getElementById("authLoggedOutView")?.classList.remove("hidden");
+      document.getElementById("authLoggedInView")?.classList.add("hidden");
+    }
+  };
+
+  // Mở modal Auth
+  document.getElementById("authHeaderBtn")?.addEventListener("click", () => {
+    syncAuthUI();
+    authModal.classList.remove("hidden");
+  });
+  document.getElementById("closeAuthBtn")?.addEventListener("click", () => authModal.classList.add("hidden"));
+
+  // Đăng nhập nhanh bằng Google Account Chooser (Google Identity Services)
+  let googleTokenClient = null;
+  document.getElementById("googleSignInBtn")?.addEventListener("click", () => {
+    if (!GOOGLE_CLIENT_ID) {
+      showToast("Cần gắn Google Client ID vào code để bật chọn Gmail tự động — tạm thời bạn nhập Gmail bên dưới nhé!");
+      document.getElementById("authEmailInput")?.focus();
+      return;
+    }
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      showToast("Đang tải dịch vụ Google, vui lòng thử lại sau 2 giây...");
+      return;
+    }
+    if (!googleTokenClient) {
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid email profile",
+        prompt: "select_account",
+        callback: async (tokenResponse) => {
+          if (tokenResponse.error || !tokenResponse.access_token) {
+            showToast("Bạn đã hủy đăng nhập Google.");
+            return;
+          }
+          try {
+            const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: "Bearer " + tokenResponse.access_token }
+            });
+            const info = await res.json();
+            if (!info.email) throw new Error("No email");
+            const email = normEmail(info.email);
+            const name = info.name || "";
+            setUser({ email, name, picture: info.picture || "" });
+            authModal.classList.add("hidden");
+            syncAuthUI();
+            showToast(isAdmin(email) ? "✓ Chào Admin! Đã mở quyền duyệt PRO." : "✓ Đã đăng nhập Google: " + email);
+          } catch {
+            showToast("Không thể lấy thông tin tài khoản Google, vui lòng thử lại!");
+          }
+        }
+      });
+    }
+    googleTokenClient.requestAccessToken({ prompt: "select_account" });
+  });
+
+  // Đăng ký / Đăng nhập bằng Gmail
+  document.getElementById("authForm")?.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const email = normEmail(document.getElementById("authEmailInput").value);
+    const name = document.getElementById("authNameInput").value.trim();
+    if (!email || !email.includes("@")) return showToast("Vui lòng nhập địa chỉ Email hợp lệ!");
+    setUser({ email, name });
+    authModal.classList.add("hidden");
+    syncAuthUI();
+    showToast(isAdmin(email) ? "✓ Chào Admin! Đã mở quyền duyệt PRO." : "✓ Đã đăng nhập: " + email);
+  });
+
+  document.getElementById("logoutBtn")?.addEventListener("click", () => {
+    setUser(null);
+    authModal.classList.add("hidden");
+    syncAuthUI();
+    showToast("Đã đăng xuất tài khoản");
+  });
+
+  // Mở modal Thanh toán PRO (bắt buộc đăng nhập Gmail trước)
+  const openProUpgrade = () => {
+    const user = getUser();
+    if (!user || !user.email) {
+      showToast("Vui lòng đăng nhập bằng Gmail trước khi đăng ký gói PRO!");
+      authModal.classList.remove("hidden");
+      return;
+    }
+    syncAuthUI();
+    payModal.classList.remove("hidden");
+  };
+
+  document.getElementById("openPayModalBtn")?.addEventListener("click", openProUpgrade);
+  document.getElementById("profileUpgradeBtn")?.addEventListener("click", () => {
+    authModal.classList.add("hidden");
+    openProUpgrade();
+  });
+
+  // Sao chép nội dung chuyển khoản
+  document.getElementById("copyPricingSyntaxBtn")?.addEventListener("click", () => {
+    const txt = document.getElementById("pricingSyntaxCode").textContent;
+    copyText(txt, "Đã sao chép nội dung chuyển khoản!");
+  });
+  document.getElementById("copyModalSyntaxBtn")?.addEventListener("click", () => {
+    const txt = document.getElementById("modalTransferSyntax").textContent;
+    copyText(txt, "Đã sao chép nội dung chuyển khoản!");
+  });
+
+  // Xử lý tải lên & nén ảnh hóa đơn chuyển khoản
+  let pendingReceiptData = "";
+  let pendingReceiptName = "";
+  const receiptDropZone = document.getElementById("receiptDropZone");
+  const receiptFileInput = document.getElementById("receiptFileInput");
+  const receiptPreviewWrap = document.getElementById("receiptPreviewWrap");
+  const receiptPreviewImg = document.getElementById("receiptPreviewImg");
+  const receiptFileNameEl = document.getElementById("receiptFileName");
+
+  const clearReceiptUI = () => {
+    pendingReceiptData = "";
+    pendingReceiptName = "";
+    if (receiptFileInput) receiptFileInput.value = "";
+    receiptPreviewWrap?.classList.add("hidden");
+  };
+
+  const handleReceiptFile = (file) => {
+    if (!file || !file.type.startsWith("image/")) {
+      return showToast("Vui lòng chọn đúng tệp hình ảnh (JPG, PNG, WebP)!");
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        pendingReceiptData = canvas.toDataURL("image/jpeg", 0.72);
+        pendingReceiptName = file.name || "hoa-don-chuyen-khoan.jpg";
+        if (receiptPreviewImg) receiptPreviewImg.src = pendingReceiptData;
+        if (receiptFileNameEl) receiptFileNameEl.textContent = pendingReceiptName;
+        receiptPreviewWrap?.classList.remove("hidden");
+        showToast("✓ Đã tải ảnh hóa đơn chuyển khoản!");
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  receiptDropZone?.addEventListener("click", (e) => {
+    if (e.target.closest("#removeReceiptBtn") || e.target.closest("#receiptPreviewImg")) return;
+    receiptFileInput?.click();
+  });
+  receiptDropZone?.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    receiptDropZone.classList.add("is-dragover");
+  });
+  receiptDropZone?.addEventListener("dragleave", () => receiptDropZone.classList.remove("is-dragover"));
+  receiptDropZone?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    receiptDropZone.classList.remove("is-dragover");
+    if (e.dataTransfer?.files?.[0]) handleReceiptFile(e.dataTransfer.files[0]);
+  });
+  receiptFileInput?.addEventListener("change", (e) => {
+    if (e.target.files?.[0]) handleReceiptFile(e.target.files[0]);
+  });
+  document.getElementById("removeReceiptBtn")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    clearReceiptUI();
+  });
+  receiptPreviewImg?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!pendingReceiptData) return;
+    document.getElementById("qrZoomImg").src = pendingReceiptData;
+    document.getElementById("qrZoomTitle").textContent = "Hóa đơn chuyển khoản";
+    qrZoomModal.classList.remove("hidden");
+  });
+
+  // Khách gửi yêu cầu duyệt PRO sau khi chuyển khoản (kèm ảnh hóa đơn)
+  document.getElementById("confirmPayBtn")?.addEventListener("click", () => {
+    const user = getUser();
+    if (!user || !user.email) return openProUpgrade();
+    const e = normEmail(user.email);
+    if (hasProAccess(e)) {
+      payModal.classList.add("hidden");
+      return showToast("Tài khoản của bạn đã ở gói PRO!");
+    }
+    if (!pendingReceiptData) {
+      showToast("Vui lòng tải lên ảnh hóa đơn chuyển khoản trước khi gửi yêu cầu!");
+      receiptFileInput?.click();
+      return;
+    }
+    const reqs = getReqs();
+    const existing = reqs.find((r) => normEmail(r.email) === e);
+    const payload = {
+      email: e,
+      name: user.name || "",
+      status: "pending",
+      time: new Date().toLocaleString("vi-VN"),
+      receiptImg: pendingReceiptData,
+      receiptName: pendingReceiptName
+    };
+    if (!existing) {
+      reqs.unshift(payload);
+    } else {
+      Object.assign(existing, payload);
+    }
+    try {
+      saveReqs(reqs);
+    } catch {
+      // Nếu đầy bộ nhớ trình duyệt thì vẫn lưu yêu cầu không kèm ảnh
+      payload.receiptImg = "";
+      saveReqs(reqs);
+    }
+    syncAuthUI();
+    showToast("✓ Đã gửi hóa đơn & yêu cầu duyệt PRO cho " + e + "!");
+  });
+
+  // Khách nhập mã kích hoạt PRO do Admin cấp
+  document.getElementById("applyProCodeBtn")?.addEventListener("click", () => {
+    const user = getUser();
+    if (!user || !user.email) return openProUpgrade();
+    const e = normEmail(user.email);
+    const inputCode = document.getElementById("proCodeInput").value.trim().toUpperCase();
+    const expected = makeProCode(e);
+    if (inputCode === expected) {
+      const approved = getApproved();
+      approved.push(e);
+      saveApproved(approved);
+      const reqs = getReqs();
+      reqs.forEach((r) => { if (normEmail(r.email) === e) r.status = "approved"; });
+      saveReqs(reqs);
+      document.getElementById("proCodeInput").value = "";
+      payModal.classList.add("hidden");
+      syncAuthUI();
+      showToast("✓ Kích hoạt MekongFlow PRO thành công!");
+      if (typeof goToPage === "function") goToPage("forecast");
+    } else {
+      showToast("Mã kích hoạt không khớp với Gmail " + e + "!");
+    }
+  });
+
+  // ===== ADMIN PANEL (ngolyhuynhphat1909a@gmail.com & phatngo.nckh@gmail.com) =====
+  const renderAdminList = () => {
+    const listEl = document.getElementById("adminReqList");
+    const emptyEl = document.getElementById("adminEmptyMsg");
+    if (!listEl) return;
+    const reqs = getReqs();
+    const approved = getApproved();
+
+    // Hợp nhất danh sách yêu cầu + email đã duyệt trực tiếp
+    const map = new Map();
+    reqs.forEach((r) => map.set(normEmail(r.email), { ...r, email: normEmail(r.email) }));
+    approved.forEach((e) => {
+      if (!map.has(e)) map.set(e, { email: e, name: "", status: "approved", time: "Duyệt trực tiếp" });
+      else map.get(e).status = "approved";
+    });
+
+    const items = Array.from(map.values());
+    listEl.innerHTML = "";
+    emptyEl?.classList.toggle("hidden", items.length > 0);
+
+    items.forEach((item) => {
+      const isApp = approved.includes(item.email);
+      const code = makeProCode(item.email);
+      const li = document.createElement("li");
+      li.className = "admin-req-item";
+      li.innerHTML = `
+        <div>
+          <strong>${item.email}</strong>
+          <small>${item.time || ""} • Mã PRO: <b>${code}</b></small>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.4rem;">
+          <span class="status-chip ${isApp ? "status-approved" : "status-pending"}">${isApp ? "Đã lên PRO" : "Chờ duyệt"}</span>
+          ${isApp
+            ? `<button type="button" class="act-btn act-del" data-admin-revoke="${item.email}">Thu hồi</button>`
+            : `<button type="button" class="btn-cobalt" style="padding:0.32rem 0.7rem; font-size:0.78rem;" data-admin-approve="${item.email}">Duyệt PRO</button>`
+          }
+          ${item.receiptImg ? `<button type="button" class="act-btn" data-admin-receipt="${item.email}">🧾 Xem hóa đơn</button>` : ""}
+          <button type="button" class="act-btn" data-admin-copy="${code}">Copy mã</button>
+        </div>
+      `;
+      listEl.appendChild(li);
+    });
+
+    listEl.querySelectorAll("[data-admin-approve]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.adminApprove;
+        const app = getApproved(); app.push(em); saveApproved(app);
+        const r = getReqs(); r.forEach((x) => { if (normEmail(x.email) === em) x.status = "approved"; }); saveReqs(r);
+        renderAdminList(); syncAuthUI();
+        showToast("✓ Đã duyệt PRO cho " + em);
+      });
+    });
+    listEl.querySelectorAll("[data-admin-revoke]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.adminRevoke;
+        saveApproved(getApproved().filter((x) => x !== em));
+        const r = getReqs(); r.forEach((x) => { if (normEmail(x.email) === em) x.status = "pending"; }); saveReqs(r);
+        renderAdminList(); syncAuthUI();
+        showToast("Đã thu hồi PRO của " + em);
+      });
+    });
+    listEl.querySelectorAll("[data-admin-receipt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const em = btn.dataset.adminReceipt;
+        const found = getReqs().find((x) => normEmail(x.email) === em && x.receiptImg);
+        if (!found) return showToast("Không tìm thấy ảnh hóa đơn!");
+        document.getElementById("qrZoomImg").src = found.receiptImg;
+        document.getElementById("qrZoomTitle").textContent = "Hóa đơn của " + em;
+        qrZoomModal.classList.remove("hidden");
+      });
+    });
+    listEl.querySelectorAll("[data-admin-copy]").forEach((btn) => {
+      btn.addEventListener("click", () => copyText(btn.dataset.adminCopy, "Đã sao chép mã kích hoạt PRO!"));
+    });
+  };
+
+  const openAdminPanel = () => {
+    const user = getUser();
+    if (!user || !isAdmin(user.email)) return showToast("Chỉ tài khoản Admin mới có quyền duyệt PRO!");
+    renderAdminList();
+    adminModal.classList.remove("hidden");
+  };
+
+  document.getElementById("adminHeaderBtn")?.addEventListener("click", openAdminPanel);
+  document.getElementById("profileAdminBtn")?.addEventListener("click", () => {
+    authModal.classList.add("hidden");
+    openAdminPanel();
+  });
+  document.getElementById("closeAdminBtn")?.addEventListener("click", () => adminModal.classList.add("hidden"));
+
+  document.getElementById("adminApproveDirectBtn")?.addEventListener("click", () => {
+    const em = normEmail(document.getElementById("adminApproveEmailInput").value);
+    if (!em || !em.includes("@")) return showToast("Nhập đúng địa chỉ Gmail của khách!");
+    const app = getApproved(); app.push(em); saveApproved(app);
+    const reqs = getReqs();
+    const ex = reqs.find((r) => normEmail(r.email) === em);
+    if (ex) ex.status = "approved";
+    else reqs.unshift({ email: em, name: "", status: "approved", time: new Date().toLocaleString("vi-VN") });
+    saveReqs(reqs);
+
+    const code = makeProCode(em);
+    document.getElementById("adminGeneratedCodeText").textContent = code;
+    document.getElementById("adminGeneratedCodeBox").classList.remove("hidden");
+    document.getElementById("adminApproveEmailInput").value = "";
+    renderAdminList();
+    syncAuthUI();
+    showToast("✓ Đã duyệt & tạo mã PRO cho " + em);
+  });
+
+  document.getElementById("copyAdminCodeBtn")?.addEventListener("click", () => {
+    copyText(document.getElementById("adminGeneratedCodeText").textContent, "Đã sao chép mã kích hoạt!");
+  });
+
+  // Phóng to mã QR Zalo / VPBank khi bấm vào
+  document.querySelectorAll(".zoomable-qr").forEach((img) => {
+    img.addEventListener("click", () => {
+      document.getElementById("qrZoomImg").src = img.src;
+      document.getElementById("qrZoomTitle").textContent = img.alt || "Quét mã QR";
+      qrZoomModal.classList.remove("hidden");
+    });
+  });
+  document.getElementById("closeQrZoomBtn")?.addEventListener("click", () => qrZoomModal.classList.add("hidden"));
+  qrZoomModal?.addEventListener("click", (e) => { if (e.target === qrZoomModal) qrZoomModal.classList.add("hidden"); });
+
+  // Khởi tạo trạng thái tài khoản khi mở web
+  syncAuthUI();
+})();
+</script>
+
+
+<script>
+/* =========================================================
+   MEKONGFLOW "MAXT" RUBBER-ELASTIC KINETIC TYPOGRAPHY ENGINE
+   Hiệu ứng chữ bo tròn đàn hồi kiểu "maxt":
+   - Damped spring physics 60fps cho từng ký tự (x, y, scaleX, scaleY, skewX, rotate)
+   - Sóng dồn nén & uốn nghiêng tương tác giữa các chữ kế cận
+   - Nhún nảy dẻo & uốn đuôi phản hồi + tương tác khi rê chuột
+   ========================================================= */
+(() => {
+  return; // Logo tĩnh theo yêu cầu designer
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const logos = Array.from(document.querySelectorAll(".logo-text-3d"));
+  if (!logos.length) return;
+
+  const initMaxtLogo = (logoEl, startDelay = 0) => {
+    const letters = Array.from(logoEl.querySelectorAll(".l3d"));
+    if (letters.length < 2) return;
+
+    // Trạng thái lò xo đàn hồi độc lập cho từng ký tự
+    const states = letters.map((el) => ({
+      el,
+      x: 0, vx: 0,
+      y: 0, vy: 0,
+      sx: 1, vsx: 0,
+      sy: 1, vsy: 0,
+      sk: 0, vsk: 0,
+      rot: 0, vrot: 0
+    }));
+
+    // Tham số lò xo kiểu cao su dẻo (mềm, có độ nảy overshoot tự nhiên)
+    const STIFFNESS = 195;
+    const DAMPING = 13.5;
+
+    // Tạo xung lực đàn hồi cho một ký tự
+    const impulse = (idx, { dx = 0, dy = 0, dsx = 0, dsy = 0, dsk = 0, drot = 0 }) => {
+      const s = states[idx];
+      if (!s) return;
+      s.vx += dx;
+      s.vy += dy;
+      s.vsx += dsx;
+      s.vsy += dsy;
+      s.vsk += dsk;
+      s.vrot += drot;
+    };
+
+    // Tương tác trực tiếp khi rê chuột qua từng chữ cái
+    letters.forEach((el, idx) => {
+      el.addEventListener("mouseenter", () => {
+        impulse(idx, { dy: -115, dsx: -2.4, dsy: 3.1, dsk: -75, drot: 45 });
+        if (idx > 0) impulse(idx - 1, { dx: -26, dsx: 1.5, dsy: -1.4, dsk: 42, drot: -22 });
+        if (idx < states.length - 1) impulse(idx + 1, { dx: 26, dsx: 1.5, dsy: -1.4, dsk: -42, drot: 22 });
+      });
+    });
+
+    let isVisible = true;
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => { isVisible = entries[0]?.isIntersecting ?? true; },
+        { threshold: 0.05 }
+      );
+      io.observe(logoEl);
+    }
+
+    // Vòng lặp vật lý 60fps
+    let lastTime = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.032, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (isVisible && !document.hidden) {
+        for (let i = 0; i < states.length; i++) {
+          const s = states[i];
+
+          // Lực lò xo kéo về trạng thái nghỉ (0, 0, scale 1, skew 0, rot 0)
+          s.vx += (-s.x * STIFFNESS - s.vx * DAMPING) * dt;
+          s.vy += (-s.y * STIFFNESS - s.vy * DAMPING) * dt;
+          s.vsx += ((1 - s.sx) * STIFFNESS - s.vsx * DAMPING) * dt;
+          s.vsy += ((1 - s.sy) * STIFFNESS - s.vsy * DAMPING) * dt;
+          s.vsk += (-s.sk * STIFFNESS - s.vsk * DAMPING) * dt;
+          s.vrot += (-s.rot * STIFFNESS - s.vrot * DAMPING) * dt;
+
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.sx += s.vsx * dt;
+          s.sy += s.vsy * dt;
+          s.sk += s.vsk * dt;
+          s.rot += s.vrot * dt;
+
+          // Giới hạn an toàn để chữ luôn đẹp, không biến dạng quá mức
+          const csx = Math.max(0.68, Math.min(1.38, s.sx));
+          const csy = Math.max(0.66, Math.min(1.42, s.sy));
+          const csk = Math.max(-24, Math.min(24, s.sk));
+          const crot = Math.max(-18, Math.min(18, s.rot));
+
+          const active =
+            Math.abs(s.x) > 0.08 || Math.abs(s.y) > 0.08 ||
+            Math.abs(csx - 1) > 0.004 || Math.abs(csy - 1) > 0.004 ||
+            Math.abs(csk) > 0.15 || Math.abs(crot) > 0.15;
+
+          if (active) {
+            s.el.classList.add("is-flexing");
+            s.el.style.transform =
+              `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) ` +
+              `skewX(${csk.toFixed(2)}deg) rotate(${crot.toFixed(2)}deg) ` +
+              `scale(${csx.toFixed(3)}, ${csy.toFixed(3)})`;
+          } else {
+            s.el.classList.remove("is-flexing");
+            s.el.style.transform = "";
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    // Kịch bản chuyển động luân phiên 3 nhịp đặc trưng kiểu "maxt"
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const waitWhileHidden = async () => {
+      while (!isVisible || document.hidden) await wait(250);
+    };
+
+    // Nhịp 1: Sóng uốn nghiêng & dồn nén cặp chữ kế cận (giống khung hình x-t của maxt)
+    const beatRubberDomino = async () => {
+      for (let i = 0; i < states.length; i++) {
+        await waitWhileHidden();
+        // Chữ hiện tại nghiêng dẻo về phía trước & kéo cao nhẹ
+        impulse(i, { dx: 36, dy: -52, dsx: -1.9, dsy: 2.3, dsk: -125, drot: 65 });
+        // Chữ kế tiếp bị nén ép dẻo (squash) và nghiêng phản ứng lại
+        if (i + 1 < states.length) {
+          impulse(i + 1, { dx: 18, dy: 28, dsx: 2.5, dsy: -2.6, dsk: 95, drot: -52 });
+        }
+        await wait(95);
+      }
+      // Điểm nhấn uốn cong chữ cuối 'w' rồi bật lại
+      const last = states.length - 1;
+      impulse(last, { dx: 24, dy: -65, dsx: -1.6, dsy: 2.4, dsk: -115, drot: 78 });
+      await wait(1100);
+    };
+
+    // Nhịp 2: Sóng nhún dẻo đàn hồi (co xuống lấy đà -> bật giãn lên -> đẩy nhẹ 2 bên)
+    const beatJellyWave = async () => {
+      for (let i = 0; i < states.length; i++) {
+        await waitWhileHidden();
+        // Co nén xuống nền (anticipation squash)
+        impulse(i, { dy: 34, dsx: 2.3, dsy: -2.4, dsk: 38 });
+        setTimeout(() => {
+          // Bật giãn lên trên + uốn nghiêng dẻo
+          impulse(i, { dy: -135, dsx: -2.6, dsy: 3.3, dsk: -82, drot: (i % 2 === 0 ? 48 : -48) });
+          if (i > 0) impulse(i - 1, { dx: -20, dsk: 35, dsx: 0.9, dsy: -0.9 });
+          if (i < states.length - 1) impulse(i + 1, { dx: 20, dsk: -35, dsx: 0.9, dsy: -0.9 });
+        }, 105);
+        await wait(85);
+      }
+      await wait(1250);
+    };
+
+    // Nhịp 3: Uốn đuôi "flow" dội sóng đàn hồi ngược về chữ "m"
+    const beatTailRecoil = async () => {
+      for (let i = states.length - 1; i >= 0; i--) {
+        await waitWhileHidden();
+        impulse(i, { dx: -34, dy: -46, dsx: -1.7, dsy: 2.1, dsk: 115, drot: -62 });
+        if (i - 1 >= 0) {
+          impulse(i - 1, { dx: -16, dy: 24, dsx: 2.2, dsy: -2.2, dsk: -85, drot: 44 });
+        }
+        await wait(80);
+      }
+      // Chữ 'm' bật nảy chốt nhịp
+      impulse(0, { dx: -18, dy: -72, dsx: -2.0, dsy: 2.6, dsk: 95, drot: -55 });
+      await wait(1350);
+    };
+
+    const runLoop = async () => {
+      await wait(startDelay);
+      while (true) {
+        await beatRubberDomino();
+        await beatJellyWave();
+        await beatTailRecoil();
+      }
+    };
+
+    runLoop();
+  };
+
+  logos.forEach((logoEl, idx) => initMaxtLogo(logoEl, 500 + idx * 700));
+})();
+</script>
+
+</body>
+</html>
